@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Analizador de placas MIC</title>
-<meta name="claude:search" content="Herramienta de laboratorio para analizar placas de 96 pocillos de microdilución en caldo. Se pegan las absorbancias del lector de placas, se indican los pocillos de control de crecimiento y de esterilidad, y la página calcula el porcentaje de inhibición de cada pocillo, la concentración mínima inhibitoria y la CI50, agrupando filas repetidas como réplicas. Muestra un mapa de calor de la placa, una tabla de resultados y curvas dosis-respuesta. También llamada calculadora de CMI, analizador de microplacas o antibiograma por microdilución.">
+<meta name="claude:search" content="Herramienta de laboratorio para analizar placas de 96 pocillos de microdilución en caldo. Se pegan las absorbancias del lector de placas, se indican los pocillos de control de crecimiento y de esterilidad, y la página calcula el porcentaje de inhibición de cada pocillo, la concentración mínima inhibitoria y la CI50, agrupando filas repetidas como réplicas. Muestra un mapa de calor de la placa, una tabla de resultados y curvas dosis-respuesta ajustadas a un modelo logístico de cuatro parámetros. Incluye contrastes estadísticos entre muestras, comparación de CI50 y control de calidad. También llamada calculadora de CMI, analizador de microplacas o antibiograma por microdilución.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -171,13 +171,67 @@ svg{display:block;width:100%;height:auto}
   <h2 style="font-size:22px;margin:30px 0 14px">% de inhibición por pocillo</h2>
   <div class="card"><div class="scroll"><table id="tblWells"></table></div></div>
 
+  <h2 style="font-size:clamp(24px,3vw,32px);margin:38px 0 4px">Estadística</h2>
+  <p class="hint" style="margin:0 0 16px;max-width:66ch">Qué se puede afirmar con los datos de esta placa, y qué no. Lee primero la advertencia sobre réplicas al final de esta sección: condiciona todo lo demás.</p>
+
+  <div class="card">
+   <div class="grid">
+    <div><label for="repType">Las réplicas son</label>
+     <select id="repType">
+      <option value="tec">técnicas (misma placa o mismo día)</option>
+      <option value="bio">biológicas (experimentos independientes)</option>
+     </select></div>
+    <div><label for="cmpIdx">Concentración a comparar</label><select id="cmpIdx"></select></div>
+    <div><label for="fixAsym">Asíntotas del ajuste</label>
+     <select id="fixAsym">
+      <option value="1">fijas en 0 % y 100 %</option>
+      <option value="0">libres (se estiman)</option>
+     </select></div>
+   </div>
+   <p class="hint" id="repNote" style="margin-top:12px"></p>
+  </div>
+
+  <h3 style="font-size:18px;margin:28px 0 10px">Ajuste de la curva · modelo logístico de 4 parámetros</h3>
+  <div class="card"><div class="scroll"><table id="tblFit" class="stack"></table></div>
+   <p class="hint" id="fitNote" style="margin-top:10px"></p></div>
+
+  <h3 style="font-size:18px;margin:28px 0 10px">¿Difieren las muestras a esa concentración?</h3>
+  <div class="card">
+   <p id="anovaOut" style="margin:0 0 14px"></p>
+   <div class="scroll"><table id="tblPairs" class="stack"></table></div>
+   <p class="hint" id="pairNote" style="margin-top:10px"></p>
+  </div>
+
+  <h3 style="font-size:18px;margin:28px 0 10px">Dónde se separan las curvas</h3>
+  <div class="card"><div class="scroll"><table id="tblByConc"></table></div>
+   <p class="hint" style="margin-top:10px">Un contraste por cada concentración de la serie, con la p corregida por Holm para las comparaciones múltiples. Sirve para ver en qué tramo de la curva aparece la diferencia, no para elegir a posteriori el tramo que mejor queda.</p></div>
+
+  <h3 style="font-size:18px;margin:28px 0 10px">Comparación de CI50</h3>
+  <div class="card"><div class="scroll"><table id="tblIC" class="stack"></table></div>
+   <p class="hint" id="icNote" style="margin-top:10px"></p></div>
+
+  <h3 style="font-size:18px;margin:28px 0 10px">Control de calidad de la placa</h3>
+  <div class="card" id="qcBox"></div>
+
+  <div class="card" style="margin-top:28px;border-left:4px solid var(--pink)">
+   <h3 style="margin:0 0 8px;font-size:17px">Antes de poner una p en un manuscrito</h3>
+   <p class="hint" id="caveat1" style="margin:0 0 8px"></p>
+   <p class="hint" style="margin:0 0 8px"><b>Una CMI no es una medida continua.</b> Sale de una serie de diluciones dobles, así que solo puede tomar los valores de esa serie. Una diferencia de un solo paso de dilución entra dentro del error aceptado del ensayo (concordancia esencial, ±1 dilución): no la presentes como una diferencia real. Para afirmar que dos muestras difieren en potencia, apóyate en la CI50 y en la curva completa, que sí usan toda la información.</p>
+   <p class="hint" style="margin:0 0 8px"><b>Con tres réplicas, la potencia estadística es muy baja.</b> Un resultado no significativo con n = 3 casi nunca es prueba de ausencia de diferencia; suele ser falta de datos. Y un valor de p apenas por debajo de 0,05 con n = 3 es frágil: cambia si repites el experimento. Mira el tamaño del efecto y su intervalo de confianza, que están en las tablas de arriba, antes que el asterisco.</p>
+   <p class="hint" style="margin:0"><b>El porcentaje de inhibición está acotado entre 0 y 100.</b> Cerca de los extremos la varianza se comprime y los contrastes basados en la t pierden validez. Las comparaciones en la zona de la meseta (inhibición casi total o casi nula) son las menos fiables; las de la zona de transición, las más informativas.</p>
+  </div>
+
   <div class="card" style="margin-top:30px">
    <h3 style="margin:0 0 8px;font-size:17px">Cómo se calcula</h3>
    <p class="hint" style="margin:0 0 8px">Blanco = media de los pocillos de esterilidad. Crecimiento = media de los controles de crecimiento menos el blanco.</p>
    <p class="hint" style="margin:0 0 8px"><b>% inhibición</b> = 100 × (1 − (A<sub>pocillo</sub> − blanco) / (A<sub>crecimiento</sub> − blanco)).</p>
    <p class="hint" style="margin:0 0 8px"><b>CMI</b> = la concentración más baja que alcanza el umbral y en la que todas las concentraciones superiores también lo alcanzan. Si la más alta no llega al umbral, se informa como «&gt;» esa concentración.</p>
    <p class="hint" style="margin:0 0 8px"><b>CI50</b> = interpolación lineal en log₂ de la concentración entre los dos puntos que cruzan el 50% de inhibición.</p>
-   <p class="hint" style="margin:0"><b>Z′</b> = 1 − 3(σ<sub>crecimiento</sub> + σ<sub>esterilidad</sub>) / |µ<sub>crecimiento</sub> − µ<sub>esterilidad</sub>|. Por encima de 0,5 la placa se considera robusta.</p>
+   <p class="hint" style="margin:0 0 8px"><b>Z′</b> = 1 − 3(σ<sub>crecimiento</sub> + σ<sub>esterilidad</sub>) / |µ<sub>crecimiento</sub> − µ<sub>esterilidad</sub>|. Por encima de 0,5 la placa se considera robusta.</p>
+   <p class="hint" style="margin:0 0 8px"><b>Ajuste logístico de 4 parámetros</b>: y = B + (T − B) / (1 + 10<sup>h(log₁₀CI50 − log₁₀c)</sup>), donde B y T son las asíntotas inferior y superior y h la pendiente de Hill. Se ajusta por mínimos cuadrados con el algoritmo de Nelder-Mead. Con asíntotas libres, la CI50 que se informa es la concentración a la que la curva ajustada cruza el 50 % de inhibición, que no coincide con el punto de inflexión salvo que B = 0 y T = 100.</p>
+   <p class="hint" style="margin:0 0 8px"><b>Contrastes</b>: prueba t de Welch, que no asume varianzas iguales, y ANOVA de Welch para el contraste global. Los valores de p de las comparaciones por pares se corrigen por el método de Holm, que controla la tasa de error por familia sin ser tan conservador como Bonferroni. Los intervalos de confianza del 95 % de las diferencias usan los grados de libertad de Welch-Satterthwaite.</p>
+   <p class="hint" style="margin:0 0 8px"><b>Comparación de CI50</b>: se ajusta una curva a cada réplica por separado, se toma el log₁₀ de su CI50 y se comparan esos valores. Las CI50 se distribuyen de forma aproximadamente lognormal, así que el promedio que se informa es la media geométrica y el intervalo se calcula en escala logarítmica antes de deshacer la transformación.</p>
+   <p class="hint" style="margin:0"><b>CV</b> = σ/µ de las réplicas en cada concentración. <b>Concordancia esencial</b> = proporción de réplicas cuya CMI cae dentro de ±1 dilución doble de la CMI modal de esa muestra.</p>
   </div>
  </div>
 </section>
@@ -198,7 +252,7 @@ G\t0,052\t0,398\t0,655\t0,721\t0,758\t0,772\t0,781\t0,786\t0,790\t0,795\t0,786\t
 H\t0,055\t0,411\t0,668\t0,735\t0,764\t0,781\t0,788\t0,792\t0,797\t0,801\t0,793\t0,046`;
 const EXNAMES={A:'Extracto de granada',B:'Extracto de granada',C:'Extracto de granada',D:'Extracto de Cistus',E:'Extracto de Cistus',F:'Extracto de Cistus',G:'CuONPs',H:'CuONPs'};
 
-const DEF={raw:'',c0:1024,factor:2,unit:'µg/mL',thr:90,gc:'11',sc:'12',orient:'cols',names:{}};
+const DEF={raw:'',c0:1024,factor:2,unit:'µg/mL',thr:90,gc:'11',sc:'12',orient:'cols',names:{},repType:'tec',fixAsym:'1',cmpIdx:4};
 let S=Object.assign({},DEF,{names:{}});
 let model=null;
 
@@ -208,6 +262,139 @@ const fmt=(v,d=1)=>v==null||!isFinite(v)?'—':v.toLocaleString('es-ES',{minimum
 const fmtC=v=>v==null||!isFinite(v)?'—':(v>=100?v.toLocaleString('es-ES',{maximumFractionDigits:0}):v.toLocaleString('es-ES',{maximumFractionDigits:v<1?3:2}));
 const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN;
 const sd=a=>{if(a.length<2)return 0;const m=mean(a);return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1))};
+
+/* ---------- distribuciones ---------- */
+function lnGamma(x){
+ const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];
+ let y=x,tmp=x+5.5;tmp-=(x+0.5)*Math.log(tmp);let ser=1.000000000190015;
+ for(let j=0;j<6;j++)ser+=c[j]/++y;
+ return -tmp+Math.log(2.5066282746310005*ser/x);
+}
+function betacf(a,b,x){
+ const FPMIN=1e-300;
+ let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;
+ if(Math.abs(d)<FPMIN)d=FPMIN;
+ d=1/d;let h=d;
+ for(let m=1;m<=300;m++){
+  const m2=2*m;
+  let aa=m*(b-m)*x/((qam+m2)*(a+m2));
+  d=1+aa*d;if(Math.abs(d)<FPMIN)d=FPMIN;
+  c=1+aa/c;if(Math.abs(c)<FPMIN)c=FPMIN;
+  d=1/d;h*=d*c;
+  aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));
+  d=1+aa*d;if(Math.abs(d)<FPMIN)d=FPMIN;
+  c=1+aa/c;if(Math.abs(c)<FPMIN)c=FPMIN;
+  d=1/d;const del=d*c;h*=del;
+  if(Math.abs(del-1)<3e-12)break;
+ }
+ return h;
+}
+function ibeta(a,b,x){
+ if(!(a>0&&b>0)||!isFinite(x))return NaN;
+ if(x<=0)return 0;
+ if(x>=1)return 1;
+ const bt=Math.exp(lnGamma(a+b)-lnGamma(a)-lnGamma(b)+a*Math.log(x)+b*Math.log(1-x));
+ return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b;
+}
+const tP=(t,df)=>!(df>0)||!isFinite(t)?NaN:ibeta(df/2,0.5,df/(df+t*t));
+const fP=(F,d1,d2)=>!(F>0&&d1>0&&d2>0)?NaN:ibeta(d2/2,d1/2,d2/(d2+d1*F));
+function tCrit(df){
+ if(!(df>0))return NaN;
+ let lo=0,hi=400;
+ for(let i=0;i<120;i++){const mid=(lo+hi)/2;if(tP(mid,df)>0.05)lo=mid;else hi=mid}
+ return (lo+hi)/2;
+}
+const VFLOOR=1e-9;
+function welch(a,b){
+ if(a.length<2||b.length<2)return null;
+ const ma=mean(a),mb=mean(b),va=Math.max(sd(a)**2,VFLOOR),vb=Math.max(sd(b)**2,VFLOOR);
+ const se=Math.sqrt(va/a.length+vb/b.length);
+ const t=(ma-mb)/se;
+ const df=(va/a.length+vb/b.length)**2/((va/a.length)**2/(a.length-1)+(vb/b.length)**2/(b.length-1));
+ const tc=tCrit(df);
+ return {diff:ma-mb,t,df,p:tP(t,df),se,lo:ma-mb-tc*se,hi:ma-mb+tc*se};
+}
+function welchAnova(gs){
+ const g=gs.filter(a=>a.length>=2);
+ const k=g.length;
+ if(k<2)return null;
+ const w=g.map(a=>a.length/Math.max(sd(a)**2,VFLOOR));
+ const sw=w.reduce((s,x)=>s+x,0);
+ const mw=g.reduce((s,a,i)=>s+w[i]*mean(a),0)/sw;
+ const num=g.reduce((s,a,i)=>s+w[i]*(mean(a)-mw)**2,0)/(k-1);
+ const lam=g.reduce((s,a,i)=>s+(1-w[i]/sw)**2/(a.length-1),0);
+ if(!(lam>0))return null;
+ const F=num/(1+2*(k-2)/(k*k-1)*lam), df2=(k*k-1)/(3*lam);
+ return {F,df1:k-1,df2,p:fP(F,k-1,df2),k};
+}
+function holm(ps){
+ const out=ps.map(()=>NaN);
+ const idx=ps.map((p,i)=>i).filter(i=>isFinite(ps[i]));
+ idx.sort((a,b)=>ps[a]-ps[b]);
+ let prev=0;
+ idx.forEach((i,r)=>{prev=Math.max(prev,Math.min(1,(idx.length-r)*ps[i]));out[i]=prev});
+ return out;
+}
+const stars=p=>!isFinite(p)?'':p<0.001?'***':p<0.01?'**':p<0.05?'*':'ns';
+
+/* ---------- ajuste logístico de 4 parámetros ---------- */
+function nelder(f,x0,step){
+ const n=x0.length;
+ let sx=[x0.slice()];
+ for(let i=0;i<n;i++){const p=x0.slice();p[i]+=step[i];sx.push(p)}
+ let fv=sx.map(f);
+ for(let it=0;it<600;it++){
+  const ord=fv.map((_,i)=>i).sort((a,b)=>fv[a]-fv[b]);
+  sx=ord.map(i=>sx[i]);fv=ord.map(i=>fv[i]);
+  if(Math.abs(fv[n]-fv[0])<=1e-12*(Math.abs(fv[0])+1e-12))break;
+  const cen=Array.from({length:n},(_,j)=>sx.slice(0,n).reduce((s,p)=>s+p[j],0)/n);
+  const refl=cen.map((c,j)=>2*c-sx[n][j]),fr=f(refl);
+  if(fr<fv[0]){
+   const ex=cen.map((c,j)=>3*c-2*sx[n][j]),fe=f(ex);
+   if(fe<fr){sx[n]=ex;fv[n]=fe}else{sx[n]=refl;fv[n]=fr}
+  }else if(fr<fv[n-1]){sx[n]=refl;fv[n]=fr}
+  else{
+   const co=cen.map((c,j)=>c+0.5*(sx[n][j]-c)),fc=f(co);
+   if(fc<fv[n]){sx[n]=co;fv[n]=fc}
+   else for(let i=1;i<=n;i++){sx[i]=sx[i].map((v,j)=>sx[0][j]+0.5*(v-sx[0][j]));fv[i]=f(sx[i])}
+  }
+ }
+ const b=fv.indexOf(Math.min(...fv));
+ return {x:sx[b],f:fv[b]};
+}
+function fit4PL(conc,y,fix){
+ const xs=[],ys=[];
+ conc.forEach((c,i)=>{const v=y[i];if(v!=null&&isFinite(v)&&c>0){xs.push(Math.log10(c));ys.push(v)}});
+ const need=fix?3:5;
+ if(xs.length<need)return null;
+ const B0=fix?0:Math.min(...ys),T0=fix?100:Math.max(...ys);
+ const mid=(B0+T0)/2;
+ let L0=mean(xs);
+ for(let i=0;i<xs.length-1;i++){const a=ys[i],b=ys[i+1];if((a-mid)*(b-mid)<=0&&a!==b){L0=xs[i]+(a-mid)/(a-b)*(xs[i+1]-xs[i]);break}}
+ const ev=(p,x)=>p[0]+(p[1]-p[0])/(1+Math.pow(10,p[3]*(p[2]-x)));
+ const sse=p=>{
+  if(!(p[3]>0.05&&p[3]<15))return 1e12;
+  if(!fix&&(p[0]<-60||p[1]>180||p[1]-p[0]<5))return 1e12;
+  let s=0;for(let i=0;i<xs.length;i++){const d=ys[i]-ev(p,xs[i]);s+=d*d}
+  return isFinite(s)?s:1e12;
+ };
+ let p;
+ if(fix){const r=nelder(q=>sse([0,100,q[0],q[1]]),[L0,1],[0.35,0.45]);p=[0,100,r.x[0],r.x[1]]}
+ else{p=nelder(sse,[B0,T0,L0,1],[6,6,0.35,0.45]).x}
+ const ss=sse(p);
+ if(ss>=1e12)return null;
+ const my=mean(ys),tot=ys.reduce((s,v)=>s+(v-my)**2,0);
+ const ratio=(p[1]-50)/(50-p[0]);
+ const ic50=ratio>0?Math.pow(10,p[2]-Math.log10(ratio)/p[3]):null;
+ return {B:p[0],T:p[1],L:p[2],h:p[3],ic50,r2:tot>0?1-ss/tot:NaN,rmse:Math.sqrt(ss/xs.length),n:xs.length,at:x=>ev(p,x)};
+}
+function geo(logs){
+ if(!logs.length)return null;
+ const m=mean(logs);
+ if(logs.length<2)return {v:Math.pow(10,m),lo:null,hi:null,n:1};
+ const se=sd(logs)/Math.sqrt(logs.length),tc=tCrit(logs.length-1);
+ return {v:Math.pow(10,m),lo:Math.pow(10,m-tc*se),hi:Math.pow(10,m+tc*se),n:logs.length};
+}
 
 /* ---------- parsing ---------- */
 function parseCell(t){
@@ -290,8 +477,14 @@ function build(){
   const avg=conc.map((_,i)=>{const col=series.map(r=>r[i]).filter(v=>v!=null&&isFinite(v));return col.length?mean(col):null});
   const dev=conc.map((_,i)=>{const col=series.map(r=>r[i]).filter(v=>v!=null&&isFinite(v));return col.length>1?sd(col):0});
   const mics=series.map(r=>micOf(r,conc,S.thr));
-  return {name:g.name,lanes:g.lanes,laneNames:g.lanes.map(l=>laneL[l]),series,avg,dev,
-          mic:micOf(avg,conc,S.thr),mics,ic50:ic50Of(avg,conc),color:PAL[gi%PAL.length]};
+  const fix=S.fixAsym!=='0';
+  const repFits=series.map(r=>fit4PL(conc,r,fix));
+  const logs=repFits.filter(f=>f&&f.ic50>0).map(f=>Math.log10(f.ic50));
+  const cv=conc.map((_,i)=>{const col=series.map(r=>r[i]).filter(v=>v!=null&&isFinite(v));
+    if(col.length<2)return null;const m=mean(col);return Math.abs(m)<1?null:100*sd(col)/Math.abs(m)});
+  return {name:g.name,lanes:g.lanes,laneNames:g.lanes.map(l=>laneL[l]),series,avg,dev,cv,
+          mic:micOf(avg,conc,S.thr),mics,ic50:ic50Of(avg,conc),
+          fit:fit4PL(conc,avg,fix),repFits,logIC:logs,gm:geo(logs),color:PAL[gi%PAL.length]};
  });
 
  return {plate,grid,nLane,nStep,laneL,stepL,gcI,scI,dil,conc,blank,gmu,span,zp,laneInh,samples,rows:m.length,notes,inh};
@@ -390,6 +583,149 @@ function drawWells(){
  }
  t.innerHTML=head+'<tbody>'+body+'</tbody>';
 }
+/* ---------- estadística ---------- */
+function cmpIndex(){
+ const M=model;
+ if(!M.conc.length)return 0;
+ const n=Math.max(0,Math.min(M.conc.length-1,Number(S.cmpIdx)));
+ return isFinite(n)?n:0;
+}
+function pairsAt(idx){
+ const M=model,out=[];
+ for(let i=0;i<M.samples.length;i++)for(let j=i+1;j<M.samples.length;j++){
+  const a=M.samples[i].series.map(r=>r[idx]).filter(v=>v!=null&&isFinite(v));
+  const b=M.samples[j].series.map(r=>r[idx]).filter(v=>v!=null&&isFinite(v));
+  out.push({a:M.samples[i],b:M.samples[j],w:welch(a,b),na:a.length,nb:b.length});
+ }
+ const adj=holm(out.map(o=>o.w?o.w.p:NaN));
+ out.forEach((o,i)=>o.padj=adj[i]);
+ return out;
+}
+function drawStats(){
+ const M=model,u=S.unit,bio=S.repType==='bio';
+ const sel=$('cmpIdx');
+ const want=M.conc.map(c=>fmtC(c)).join('|');
+ if(sel.dataset.k!==want){
+  sel.dataset.k=want;
+  sel.innerHTML=M.conc.map((c,i)=>'<option value="'+i+'">'+esc(fmtC(c))+' '+esc(u)+'</option>').join('');
+ }
+ const idx=cmpIndex();
+ if(String(sel.value)!==String(idx))sel.value=String(idx);
+
+ $('repNote').innerHTML=bio
+  ?'Réplicas biológicas: los contrastes estiman la variabilidad entre experimentos, que es la relevante para generalizar. Un resultado aquí sí respalda una afirmación sobre las muestras.'
+  :'<b class="warn">Réplicas técnicas.</b> Los pocillos de una misma placa comparten lote de inóculo, medio y manipulación, así que no son observaciones independientes. Los contrastes de abajo describen <i>esta placa</i>, no la diferencia entre las sustancias. Para afirmar que dos extractos difieren hace falta repetir el experimento en días independientes y declarar aquí las réplicas como biológicas.';
+ $('caveat1').innerHTML=bio
+  ?'<b>Has declarado réplicas biológicas.</b> Comprueba que lo son de verdad: experimentos independientes, con inóculo preparado por separado. Promediar primero los pocillos técnicos de cada experimento y meter aquí esos promedios es lo correcto; meter todos los pocillos de todos los días infla el n y los valores de p salen demasiado pequeños.'
+  :'<b>Has declarado réplicas técnicas, y eso invalida cualquier p como prueba biológica.</b> Es el error más frecuente en este tipo de ensayos: tres pocillos de la misma placa dan valores de p diminutos porque miden la precisión de la pipeta, no la diferencia entre las muestras. Usa esta sección como control de calidad y como descripción, y repite el ensayo en días independientes antes de afirmar nada.';
+
+ // --- ajuste 4PL ---
+ const fitRows=M.samples.map(s=>{
+  const f=s.fit;
+  return '<tr><td><span class="swatch" style="background:'+s.color+'"></span>'+esc(s.name)+'</td>'+
+   '<td>'+(f&&f.ic50?fmtC(f.ic50):'—')+'</td>'+
+   '<td>'+(s.gm&&s.gm.lo?fmtC(s.gm.v)+' <span style="color:var(--mut)">('+fmtC(s.gm.lo)+'–'+fmtC(s.gm.hi)+')</span>':(s.gm?fmtC(s.gm.v):'—'))+'</td>'+
+   '<td>'+(f?fmt(f.h,2):'—')+'</td>'+
+   '<td>'+(f&&isFinite(f.r2)?fmt(f.r2,3):'—')+'</td>'+
+   '<td>'+(f?fmt(f.rmse,1):'—')+'</td>'+
+   '<td>'+(f?fmt(f.B,0)+' – '+fmt(f.T,0)+' %':'—')+'</td></tr>';
+ }).join('');
+ $('tblFit').innerHTML='<thead><tr><th>Muestra</th><th>CI50 de la curva media ('+esc(u)+')</th><th>CI50 media geométrica (IC 95 %)</th><th>Pendiente de Hill</th><th>R²</th><th>RMSE (%)</th><th>Asíntotas</th></tr></thead><tbody>'+
+  (fitRows||'<tr><td>Sin muestras.</td></tr>')+'</tbody>';
+ const bad=M.samples.filter(s=>!s.fit);
+ const poor=M.samples.filter(s=>s.fit&&isFinite(s.fit.r2)&&s.fit.r2<0.9);
+ $('fitNote').innerHTML=[
+  'La CI50 de la columna 2 sale de ajustar la curva al promedio de las réplicas; la de la columna 3, de ajustar una curva a cada réplica y promediar en escala logarítmica. Usa la tercera para comparar, porque lleva su propia incertidumbre.',
+  bad.length?'<b class="warn">Sin ajuste para: '+bad.map(s=>esc(s.name)).join(', ')+'.</b> Suele pasar cuando la curva no llega a cubrir la transición: hacen falta concentraciones a ambos lados de la CI50.':'',
+  poor.length?'<b class="warn">Ajuste pobre (R² &lt; 0,9) en: '+poor.map(s=>esc(s.name)).join(', ')+'.</b> Revisa esos pocillos antes de usar su CI50.':'',
+  M.samples.some(s=>s.fit&&s.fit.ic50&&(s.fit.ic50>M.conc[0]||s.fit.ic50<M.conc[M.conc.length-1]))?'<b class="warn">Alguna CI50 cae fuera del rango ensayado</b>, así que es una extrapolación: ensaya más concentraciones antes de darla por buena.':''
+ ].filter(Boolean).join('<br>');
+
+ // --- ANOVA + pares ---
+ const groups=M.samples.map(s=>s.series.map(r=>r[idx]).filter(v=>v!=null&&isFinite(v)));
+ const an=welchAnova(groups);
+ const cTxt=M.conc.length?fmtC(M.conc[idx])+' '+u:'—';
+ if(!an)$('anovaOut').innerHTML='<span style="color:var(--mut)">Hacen falta al menos dos muestras con dos réplicas cada una para el contraste global.</span>';
+ else $('anovaOut').innerHTML='A <b>'+esc(cTxt)+'</b>, ANOVA de Welch entre '+an.k+' muestras: <b>F('+fmt(an.df1,0)+'; '+fmt(an.df2,1)+') = '+fmt(an.F,2)+'</b>, p = <b>'+(an.p<0.001?'&lt;0,001':fmt(an.p,3))+'</b> '+
+  (an.p<0.05?'— hay al menos una diferencia entre muestras a esa concentración.':'— no se detecta ninguna diferencia a esa concentración.');
+
+ const prs=pairsAt(idx);
+ $('tblPairs').innerHTML='<thead><tr><th>Comparación</th><th>Diferencia (puntos de inhibición)</th><th>IC 95 %</th><th>t</th><th>gl</th><th>p</th><th>p corregida (Holm)</th></tr></thead><tbody>'+
+  (prs.length?prs.map(o=>!o.w
+   ?'<tr><td>'+esc(o.a.name)+' vs '+esc(o.b.name)+'</td><td colspan="6" style="color:var(--mut)">hacen falta 2 réplicas por muestra</td></tr>'
+   :'<tr><td>'+esc(o.a.name)+' vs '+esc(o.b.name)+'</td>'+
+    '<td><b>'+(o.w.diff>0?'+':'')+fmt(o.w.diff,1)+'</b></td>'+
+    '<td>'+fmt(o.w.lo,1)+' a '+fmt(o.w.hi,1)+'</td>'+
+    '<td>'+fmt(o.w.t,2)+'</td><td>'+fmt(o.w.df,1)+'</td>'+
+    '<td>'+(o.w.p<0.001?'&lt;0,001':fmt(o.w.p,3))+'</td>'+
+    '<td><b>'+(o.padj<0.001?'&lt;0,001':fmt(o.padj,3))+'</b> <span class="chip'+(o.padj<0.05?'':' n')+'">'+stars(o.padj)+'</span></td></tr>'
+  ).join('')
+  :'<tr><td>Hacen falta al menos dos muestras.</td></tr>')+'</tbody>';
+ $('pairNote').innerHTML='La diferencia está en puntos porcentuales de inhibición. Un intervalo de confianza que cruza el cero es compatible con la ausencia de diferencia. '+
+  (bio?'':'<b class="warn">Con réplicas técnicas, estas p no son una prueba biológica.</b>');
+
+ // --- por concentración ---
+ const byc=M.conc.map((c,i)=>{
+  const gs=M.samples.map(s=>s.series.map(r=>r[i]).filter(v=>v!=null&&isFinite(v)));
+  return {c,an:welchAnova(gs)};
+ });
+ const adjC=holm(byc.map(o=>o.an?o.an.p:NaN));
+ $('tblByConc').innerHTML='<thead><tr><th>Concentración ('+esc(u)+')</th>'+M.samples.map(s=>'<th>'+esc(s.name)+'</th>').join('')+'<th>p (Holm)</th></tr></thead><tbody>'+
+  byc.map((o,i)=>'<tr><td><b>'+fmtC(o.c)+'</b></td>'+
+   M.samples.map(s=>'<td>'+(s.avg[i]==null?'—':fmt(s.avg[i],1)+' <span style="color:var(--mut);font-size:12px">±'+fmt(s.dev[i],1)+'</span>')+'</td>').join('')+
+   '<td>'+(isFinite(adjC[i])?(adjC[i]<0.001?'&lt;0,001':fmt(adjC[i],3))+' <span class="chip'+(adjC[i]<0.05?'':' n')+'">'+stars(adjC[i])+'</span>':'—')+'</td></tr>').join('')+
+  '</tbody>';
+
+ // --- CI50 ---
+ const icPairs=[];
+ for(let i=0;i<M.samples.length;i++)for(let j=i+1;j<M.samples.length;j++){
+  const A=M.samples[i],B=M.samples[j];
+  icPairs.push({A,B,w:welch(A.logIC,B.logIC)});
+ }
+ const adjI=holm(icPairs.map(o=>o.w?o.w.p:NaN));
+ icPairs.forEach((o,i)=>o.padj=adjI[i]);
+ $('tblIC').innerHTML='<thead><tr><th>Comparación</th><th>Razón de CI50</th><th>IC 95 % de la razón</th><th>gl</th><th>p corregida (Holm)</th></tr></thead><tbody>'+
+  (icPairs.length?icPairs.map(o=>!o.w
+   ?'<tr><td>'+esc(o.A.name)+' vs '+esc(o.B.name)+'</td><td colspan="4" style="color:var(--mut)">hacen falta 2 réplicas con curva ajustable en cada muestra</td></tr>'
+   :'<tr><td>'+esc(o.A.name)+' vs '+esc(o.B.name)+'</td>'+
+    '<td><b>'+fmt(Math.pow(10,o.w.diff),2)+'×</b></td>'+
+    '<td>'+fmt(Math.pow(10,o.w.lo),2)+'× a '+fmt(Math.pow(10,o.w.hi),2)+'×</td>'+
+    '<td>'+fmt(o.w.df,1)+'</td>'+
+    '<td><b>'+(o.padj<0.001?'&lt;0,001':fmt(o.padj,3))+'</b> <span class="chip'+(o.padj<0.05?'':' n')+'">'+stars(o.padj)+'</span></td></tr>'
+  ).join('')
+  :'<tr><td>Hacen falta al menos dos muestras.</td></tr>')+'</tbody>';
+ $('icNote').innerHTML='La razón es CI50 de la primera dividida entre la de la segunda: 2× significa que la primera necesita el doble de concentración, es decir, es la mitad de potente. Un intervalo que contiene el 1 es compatible con la ausencia de diferencia. El contraste se hace sobre log₁₀(CI50), que es donde estos valores se comportan de forma aproximadamente normal.';
+
+ // --- control de calidad ---
+ const q=[];
+ q.push(M.zp==null
+  ?['Factor Z′','No calculable: hacen falta al menos dos pocillos de cada control.','n']
+  :['Factor Z′',fmt(M.zp,2).replace('.',',')+(M.zp>=0.5?' — la separación entre controles es buena.':' — por debajo de 0,5: los controles se solapan demasiado y los resultados de esta placa son poco fiables.'),M.zp>=0.5?'ok':'bad']);
+ const cvs=M.samples.flatMap(s=>s.cv.filter(v=>v!=null));
+ const hiCV=M.samples.map(s=>{const n=s.cv.filter(v=>v!=null&&v>20).length;return n?esc(s.name)+' ('+n+')':null}).filter(Boolean);
+ q.push(['Dispersión entre réplicas',cvs.length?'CV mediano '+fmt(median(cvs),1)+' %. '+(hiCV.length?'Concentraciones con CV > 20 %: '+hiCV.join(', ')+'. Suele ser normal en la zona de transición de la curva; si ocurre en la meseta, revisa esos pocillos.':'Ninguna concentración supera el 20 % de CV.'):'Sin réplicas suficientes.',hiCV.length?'warn':'ok']);
+ const ea=M.samples.map(s=>{
+  const vals=s.mics.filter(m=>m&&!m.above).map(m=>Math.log2(m.value));
+  if(vals.length<2)return null;
+  const md=median(vals);
+  const ok=vals.filter(v=>Math.abs(v-md)<=1).length;
+  return {name:s.name,pct:100*ok/vals.length,n:vals.length};
+ }).filter(Boolean);
+ q.push(['Concordancia esencial de la CMI',ea.length
+  ?ea.map(o=>esc(o.name)+' '+fmt(o.pct,0)+' % ('+o.n+' réplicas)').join(' · ')+'. Es la proporción de réplicas dentro de ±1 dilución de la mediana; por debajo del 100 % conviene repetir.'
+  :'Hacen falta al menos dos réplicas con CMI dentro del rango.',ea.length&&ea.every(o=>o.pct>=100)?'ok':'warn']);
+ const edge=M.samples.filter(s=>s.mic&&s.mic.above);
+ if(edge.length)q.push(['Rango de concentraciones','La CMI de '+edge.map(s=>esc(s.name)).join(', ')+' queda por encima de la concentración más alta ensayada. El valor real es desconocido: amplía el rango hacia arriba.','bad']);
+ const low=M.samples.filter(s=>s.mic&&!s.mic.above&&s.mic.value===M.conc[M.conc.length-1]);
+ if(low.length)q.push(['Rango de concentraciones','La CMI de '+low.map(s=>esc(s.name)).join(', ')+' coincide con la concentración más baja ensayada, así que podría ser todavía menor. Amplía el rango hacia abajo.','warn']);
+ $('qcBox').innerHTML='<table><tbody>'+q.map(r=>'<tr><td style="width:30%"><b>'+r[0]+'</b></td><td>'+
+   '<span class="chip'+(r[2]==='ok'?' n':'')+'" style="'+(r[2]==='ok'?'background:#7fe0c0;color:#06222e':(r[2]==='n'?'':''))+'">'+(r[2]==='ok'?'OK':r[2]==='bad'?'Revisar':r[2]==='warn'?'Atención':'—')+'</span> '+r[1]+'</td></tr>').join('')+'</tbody></table>';
+}
+function median(a){
+ if(!a.length)return NaN;
+ const s=[...a].sort((x,y)=>x-y),h=Math.floor(s.length/2);
+ return s.length%2?s[h]:(s[h-1]+s[h])/2;
+}
 let ro=null;
 function drawChart(){
  const M=model,svg=$('chart');
@@ -410,8 +746,15 @@ function drawChart(){
  });
  g+='<text x="'+((L+W-R)/2)+'" y="'+(H-6)+'" text-anchor="middle" font-size="12" fill="var(--mut)">Concentración ('+esc(S.unit)+', escala log₂)</text>';
  for(const s of M.samples){
+  if(s.fit){
+   const cv=[];
+   for(let k=0;k<=120;k++){const lx=x0+(x1-x0)*k/120;cv.push(px(Math.pow(2,lx))+','+py(s.fit.at(lx*Math.LN2/Math.LN10)))}
+   g+='<polyline fill="none" stroke="'+s.color+'" stroke-width="2.5" stroke-linejoin="round" opacity=".9" points="'+cv.join(' ')+'"/>';
+   if(s.fit.ic50>0&&s.fit.ic50>=M.conc[M.conc.length-1]&&s.fit.ic50<=M.conc[0])
+    g+='<line x1="'+px(s.fit.ic50)+'" y1="'+py(50)+'" x2="'+px(s.fit.ic50)+'" y2="'+py(-20)+'" stroke="'+s.color+'" stroke-width="1" stroke-dasharray="3 3" opacity=".55"/>';
+  }
   const pts=M.conc.map((c,i)=>s.avg[i]==null?null:[px(c),py(s.avg[i])]).filter(Boolean);
-  if(pts.length>1)g+='<polyline fill="none" stroke="'+s.color+'" stroke-width="2.5" stroke-linejoin="round" points="'+pts.map(p=>p[0]+','+p[1]).join(' ')+'"/>';
+  if(pts.length>1&&!s.fit)g+='<polyline fill="none" stroke="'+s.color+'" stroke-width="2.5" stroke-linejoin="round" points="'+pts.map(p=>p[0]+','+p[1]).join(' ')+'"/>';
   M.conc.forEach((c,i)=>{
    const v=s.avg[i];if(v==null)return;
    const d=s.dev[i];
@@ -434,7 +777,7 @@ function drawLanes(){
 }
 function refresh(){
  model=build();
- drawLanes();drawPlate();drawMain();drawWells();drawChart();
+ drawLanes();drawPlate();drawMain();drawWells();drawStats();drawChart();
  const M=model;
  let msg='';
  if(!S.raw.trim())msg='Sin datos. Carga el ejemplo para ver cómo funciona.';
@@ -477,7 +820,7 @@ async function copy(text,btn){
 }
 
 /* ---------- state ---------- */
-const FIELDS=['c0','factor','unit','thr','gc','sc','orient'];
+const FIELDS=['c0','factor','unit','thr','gc','sc','orient','repType','fixAsym','cmpIdx'];
 function syncUI(){
  $('raw').value=S.raw;
  for(const f of FIELDS)$(f).value=S[f];
@@ -489,6 +832,8 @@ function readUI(){
  S.unit=$('unit').value||'µg/mL';
  S.thr=Math.min(100,Math.max(1,Number($('thr').value)||90));
  S.gc=$('gc').value;S.sc=$('sc').value;S.orient=$('orient').value;
+ S.repType=$('repType').value;S.fixAsym=$('fixAsym').value;
+ const ci=Number($('cmpIdx').value);if(isFinite(ci))S.cmpIdx=ci;
 }
 function save(){try{localStorage.setItem('mic-plate',JSON.stringify(S))}catch(e){}}
 function load(){
@@ -497,6 +842,7 @@ function load(){
 function loadExample(){
  S.raw=EXAMPLE;S.names=Object.assign({},EXNAMES);
  S.c0=1024;S.factor=2;S.unit='µg/mL';S.thr=90;S.gc='11';S.sc='12';S.orient='cols';
+ S.repType='tec';S.fixAsym='1';S.cmpIdx=4;
  syncUI();save();refresh();
 }
 

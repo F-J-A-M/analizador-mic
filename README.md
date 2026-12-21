@@ -15,9 +15,20 @@ inhibición de cada pocillo, la concentración mínima inhibitoria (CMI) y la CI
 - Da la CMI al umbral elegido (90 % por defecto), tanto de la media como de cada
   réplica por separado.
 - Estima la CI50 por interpolación lineal en log2 de la concentración.
-- Calcula el factor Z' de la placa como control de calidad.
-- Dibuja un mapa de calor de la placa y las curvas dosis-respuesta.
+- Ajusta un modelo logístico de 4 parámetros a cada curva y da la CI50 con su
+  intervalo de confianza del 95 %, la pendiente de Hill y el R².
+- Compara muestras entre sí: ANOVA de Welch y pruebas t de Welch por pares con
+  corrección de Holm, con el tamaño del efecto y su intervalo de confianza.
+- Compara CI50 entre muestras como razón de potencia con intervalo de confianza.
+- Control de calidad: factor Z', CV entre réplicas, concordancia esencial de la
+  CMI (±1 dilución) y avisos cuando la CMI o la CI50 caen fuera del rango
+  ensayado.
+- Dibuja un mapa de calor de la placa y las curvas dosis-respuesta ajustadas.
 - Copia los resultados al portapapeles en formato de tabla.
+
+La sección estadística distingue entre réplicas técnicas y biológicas, y avisa
+de forma explícita de que los contrastes sobre réplicas técnicas describen la
+placa y no sirven como prueba de una diferencia biológica.
 
 Admite que las diluciones avancen por columnas (1 → 12) o por filas (A → H), y
 que los controles estén en las posiciones que se indiquen.
@@ -60,6 +71,24 @@ Con `blanco` = media de los pocillos de control de esterilidad y
   puntos que cruzan el 50 % de inhibición.
 - **Z'**: `1 − 3(σ_crecimiento + σ_esterilidad) / |µ_crecimiento − µ_esterilidad|`.
   Por encima de 0,5 la placa se considera robusta.
+- **Ajuste logístico de 4 parámetros**:
+  `y = B + (T − B) / (1 + 10^(h·(log₁₀CI50 − log₁₀c)))`, por mínimos cuadrados
+  con Nelder-Mead. Con asíntotas libres, la CI50 que se informa es la
+  concentración a la que la curva cruza el 50 % de inhibición, que solo coincide
+  con el punto de inflexión si B = 0 y T = 100.
+- **Contrastes**: t de Welch y ANOVA de Welch (no asumen varianzas iguales), con
+  corrección de Holm para comparaciones múltiples.
+- **Comparación de CI50**: se ajusta una curva por réplica y se comparan los
+  log₁₀(CI50); el promedio que se informa es la media geométrica.
+
+### Verificación
+
+Las funciones estadísticas están comprobadas contra valores de referencia:
+cuantiles tabulados de las distribuciones t y F, un cálculo a mano de la t de
+Welch con sus grados de libertad de Welch-Satterthwaite, la identidad F = t²
+entre el ANOVA de Welch y la t de Welch con dos grupos, la monotonía de la
+corrección de Holm, y la recuperación de los parámetros de una curva logística
+simulada sin ruido.
 
 ## Estructura
 
