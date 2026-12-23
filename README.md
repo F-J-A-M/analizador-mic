@@ -92,6 +92,19 @@ simulada sin ruido.
 
 ## Estructura
 
-Un único archivo, `index.html`, con el HTML, los estilos y el código dentro. No
+La herramienta es un único archivo, `index.html`, con el HTML, los estilos y el código dentro. No
 hay dependencias, ni instalación, ni paso de compilación: editar ese archivo y
 guardarlo es todo lo que hace falta para cambiar la herramienta.
+
+## Cómo citar
+
+Álvarez-Martínez FJ. Analizador de placas MIC [aplicación web]. 2026. <https://f-j-a-m.github.io/analizador-mic/>
+
+La página ofrece la cita en texto, BibTeX y RIS. Sale de los datos que hay al
+final de `index.html`; si se publica en Zenodo, basta con poner el DOI en `DOI`.
+
+`tarjeta.png` es la imagen que aparece al compartir el enlace.
+
+## Licencia
+
+[MIT](LICENSE).

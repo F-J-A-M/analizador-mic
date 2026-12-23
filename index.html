@@ -4,6 +4,43 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Analizador de placas MIC</title>
+<meta name="description" content="Pega las absorbancias de una placa de 96 pocillos y obtén el porcentaje de inhibición, la concentración mínima inhibitoria y la CI50, con curvas ajustadas, estadística y control de calidad. Gratis, sin registro y sin que los datos salgan del navegador.">
+<link rel="canonical" href="https://f-j-a-m.github.io/analizador-mic/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://f-j-a-m.github.io/analizador-mic/">
+<meta property="og:title" content="Analizador de placas MIC">
+<meta property="og:description" content="Pega las absorbancias de una placa de 96 pocillos y obtén el porcentaje de inhibición, la concentración mínima inhibitoria y la CI50, con curvas ajustadas, estadística y control de calidad. Gratis, sin registro y sin que los datos salgan del navegador.">
+<meta property="og:locale" content="es_ES">
+<meta property="og:image" content="https://f-j-a-m.github.io/analizador-mic/tarjeta.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Analizador de placas MIC">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "WebApplication",
+ "name": "Analizador de placas MIC",
+ "url": "https://f-j-a-m.github.io/analizador-mic/",
+ "description": "Pega las absorbancias de una placa de 96 pocillos y obtén el porcentaje de inhibición, la concentración mínima inhibitoria y la CI50, con curvas ajustadas, estadística y control de calidad. Gratis, sin registro y sin que los datos salgan del navegador.",
+ "inLanguage": "es",
+ "applicationCategory": "EducationalApplication",
+ "operatingSystem": "Any",
+ "isAccessibleForFree": true,
+ "license": "https://opensource.org/license/mit",
+ "offers": {
+  "@type": "Offer",
+  "price": "0",
+  "priceCurrency": "EUR"
+ },
+ "author": {
+  "@type": "Person",
+  "@id": "https://f-j-a-m.github.io/#person",
+  "name": "Francisco Javier Álvarez-Martínez",
+  "sameAs": "https://orcid.org/0000-0002-5275-1282"
+ }
+}
+</script>
 <meta name="claude:search" content="Herramienta de laboratorio para analizar placas de 96 pocillos de microdilución en caldo. Se pegan las absorbancias del lector de placas, se indican los pocillos de control de crecimiento y de esterilidad, y la página calcula el porcentaje de inhibición de cada pocillo, la concentración mínima inhibitoria y la CI50, agrupando filas repetidas como réplicas. Muestra un mapa de calor de la placa, una tabla de resultados y curvas dosis-respuesta ajustadas a un modelo logístico de cuatro parámetros. Incluye contrastes estadísticos entre muestras, comparación de CI50 y control de calidad. También llamada calculadora de CMI, analizador de microplacas o antibiograma por microdilución.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -233,6 +270,13 @@ svg{display:block;width:100%;height:auto}
    <p class="hint" style="margin:0 0 8px"><b>Comparación de CI50</b>: se ajusta una curva a cada réplica por separado, se toma el log₁₀ de su CI50 y se comparan esos valores. Las CI50 se distribuyen de forma aproximadamente lognormal, así que el promedio que se informa es la media geométrica y el intervalo se calcula en escala logarítmica antes de deshacer la transformación.</p>
    <p class="hint" style="margin:0"><b>CV</b> = σ/µ de las réplicas en cada concentración. <b>Concordancia esencial</b> = proporción de réplicas cuya CMI cae dentro de ±1 dilución doble de la CMI modal de esa muestra.</p>
   </div>
+  <div class="card" id="citar" style="margin-top:22px">
+   <h3 style="margin:0 0 8px;font-size:17px">Cómo citar</h3>
+   <p class="hint" style="margin:0 0 6px">Si te resulta útil en una publicación, cítala así:</p>
+   <p style="margin:0 0 14px;font-size:15px;overflow-wrap:anywhere" id="citaT">Álvarez-Martínez FJ. Analizador de placas MIC [aplicación web]. 2026. <a href="https://f-j-a-m.github.io/analizador-mic/">https://f-j-a-m.github.io/analizador-mic/</a></p>
+   <div class="row"><button type="button" class="ghost sm" data-cita="txt">Copiar la cita</button><button type="button" class="ghost sm" data-cita="bib">BibTeX</button><button type="button" class="ghost sm" data-cita="ris">RIS</button></div>
+  </div>
+  <p class="hint" style="margin:20px 0 0"><a href="https://f-j-a-m.github.io/" style="color:inherit">Francisco Javier Álvarez-Martínez</a> · Código abierto con <a style="color:inherit" href="LICENSE">licencia MIT</a>: esta página es un único archivo que puedes guardar, revisar y modificar.</p>
  </div>
 </section>
 
@@ -718,7 +762,7 @@ function drawStats(){
  if(edge.length)q.push(['Rango de concentraciones','La CMI de '+edge.map(s=>esc(s.name)).join(', ')+' queda por encima de la concentración más alta ensayada. El valor real es desconocido: amplía el rango hacia arriba.','bad']);
  const low=M.samples.filter(s=>s.mic&&!s.mic.above&&s.mic.value===M.conc[M.conc.length-1]);
  if(low.length)q.push(['Rango de concentraciones','La CMI de '+low.map(s=>esc(s.name)).join(', ')+' coincide con la concentración más baja ensayada, así que podría ser todavía menor. Amplía el rango hacia abajo.','warn']);
- $('qcBox').innerHTML='<table><tbody>'+q.map(r=>'<tr><td style="width:30%"><b>'+r[0]+'</b></td><td>'+
+ $('qcBox').innerHTML='<table><tbody>'+q.map(r=>'<tr><th scope="row" style="width:30%;color:inherit;font-size:inherit;font-weight:700">'+r[0]+'</th><td>'+
    '<span class="chip'+(r[2]==='ok'?' n':'')+'" style="'+(r[2]==='ok'?'background:#7fe0c0;color:#06222e':(r[2]==='n'?'':''))+'">'+(r[2]==='ok'?'OK':r[2]==='bad'?'Revisar':r[2]==='warn'?'Atención':'—')+'</span> '+r[1]+'</td></tr>').join('')+'</tbody></table>';
 }
 function median(a){
@@ -770,7 +814,7 @@ function drawLanes(){
  const want=M.laneL.join(',');
  if(box.dataset.k!==want){
   box.dataset.k=want;
-  box.innerHTML=M.laneL.map(l=>'<div class="lane"><b>'+esc(l)+'</b><input type="text" id="n_'+esc(l)+'" data-lane="'+esc(l)+'" placeholder="Nombre de la muestra"></div>').join('');
+  box.innerHTML=M.laneL.map(l=>'<div class="lane"><b aria-hidden="true">'+esc(l)+'</b><input type="text" id="n_'+esc(l)+'" data-lane="'+esc(l)+'" placeholder="Nombre de la muestra" aria-label="Nombre de la muestra de la fila '+esc(l)+'"></div>').join('');
   box.querySelectorAll('input').forEach(i=>i.addEventListener('input',e=>{S.names[e.target.dataset.lane]=e.target.value;save();refresh()}));
  }
  M.laneL.forEach(l=>{const i=$('n_'+l);if(i&&i.value!==(S.names[l]||''))i.value=S.names[l]||''});
@@ -875,6 +919,28 @@ const svgEl=$('chart');
 ro=new ResizeObserver(()=>drawChart());ro.observe(svgEl);
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start({});
 }
+</script>
+<script>
+// Cómo citar. Cuando la herramienta tenga DOI en Zenodo, se pone en DOI (sin https://doi.org/) y cambia en todas partes.
+(function(){
+ var DOI='',TITULO='Analizador de placas MIC',WEB='https://f-j-a-m.github.io/analizador-mic/',ANIO='2026',clave='AlvarezMartinez2026AnalizadorMIC',
+  dir=DOI?'https://doi.org/'+DOI:WEB,t=document.getElementById('citaT'),e=document.createElement('a'),
+  bib=['@misc{'+clave+',','  author = {Álvarez-Martínez, Francisco Javier},','  title = {{'+TITULO+'}},','  year = {'+ANIO+'},','  note = {Aplicación web},'].concat(DOI?['  doi = {'+DOI+'},']:[],['  url = {'+dir+'}','}','']).join('\n'),
+  ris=['TY  - COMP','AU  - Álvarez-Martínez, Francisco Javier','TI  - '+TITULO,'PY  - '+ANIO].concat(DOI?['DO  - '+DOI]:[],['UR  - '+dir,'ER  - ','']).join('\r\n');
+ e.href=dir;e.textContent=dir;e.style.color='inherit';
+ t.textContent='Álvarez-Martínez FJ. '+TITULO+' [aplicación web]. '+ANIO+'. ';t.appendChild(e);
+ document.getElementById('citar').addEventListener('click',function(ev){
+  var b=ev.target.closest('[data-cita]');if(!b)return;
+  if(b.dataset.cita==='txt'){
+   var o=b.textContent,fin=function(t){b.textContent=t;setTimeout(function(){b.textContent=o;},1800);};
+   navigator.clipboard.writeText(document.getElementById('citaT').textContent).then(function(){fin('Copiada');},function(){fin('No se ha podido copiar');});
+   return;
+  }
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([b.dataset.cita==='bib'?bib:ris],{type:'text/plain;charset=utf-8'}));
+  a.download=clave+'.'+b.dataset.cita;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+ });
+})();
 </script>
 </body>
 </html>
