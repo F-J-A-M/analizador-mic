@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIC Plate Analyzer</title>
+<meta name="description" content="Paste the absorbance readings of a 96-well plate and get percent inhibition, the minimum inhibitory concentration and the IC50, with fitted curves, statistics and quality control. Free, no sign-up, and your data never leave the browser.">
+<link rel="canonical" href="https://f-j-a-m.github.io/analizador-mic/en/">
+<link rel="alternate" hreflang="es" href="https://f-j-a-m.github.io/analizador-mic/">
+<link rel="alternate" hreflang="en" href="https://f-j-a-m.github.io/analizador-mic/en/">
+<link rel="alternate" hreflang="x-default" href="https://f-j-a-m.github.io/analizador-mic/en/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://f-j-a-m.github.io/analizador-mic/en/">
+<meta property="og:title" content="MIC Plate Analyzer">
+<meta property="og:description" content="Paste the absorbance readings of a 96-well plate and get percent inhibition, the minimum inhibitory concentration and the IC50, with fitted curves, statistics and quality control. Free, no sign-up, and your data never leave the browser.">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://f-j-a-m.github.io/analizador-mic/tarjeta.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MIC Plate Analyzer">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "WebApplication",
+ "name": "MIC Plate Analyzer",
+ "url": "https://f-j-a-m.github.io/analizador-mic/en/",
+ "description": "Paste the absorbance readings of a 96-well plate and get percent inhibition, the minimum inhibitory concentration and the IC50, with fitted curves, statistics and quality control. Free, no sign-up, and your data never leave the browser.",
+ "inLanguage": "en",
+ "applicationCategory": "EducationalApplication",
+ "operatingSystem": "Any",
+ "isAccessibleForFree": true,
+ "license": "https://opensource.org/license/mit",
+ "offers": {
+  "@type": "Offer",
+  "price": "0",
+  "priceCurrency": "EUR"
+ },
+ "author": {
+  "@type": "Person",
+  "@id": "https://f-j-a-m.github.io/#person",
+  "name": "Francisco Javier Álvarez-Martínez",
+  "sameAs": "https://orcid.org/0000-0002-5275-1282"
+ }
+}
+</script>
+<meta name="claude:search" content="Laboratory tool for analyzing 96-well broth microdilution plates. Paste the absorbance readings from the plate reader, indicate the growth and sterility control wells, and the page calculates the percent inhibition of each well, the minimum inhibitory concentration and the IC50, grouping repeated rows as replicates. It shows a heat map of the plate, a results table and dose-response curves fitted to a four-parameter logistic model. It includes statistical tests between samples, IC50 comparison and quality control. Also known as MIC calculator, microplate analyzer or broth microdilution susceptibility testing calculator.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e8f6fa);--deep:#06222e;--ice:#dff1f7;--pink:#ff2e7e;--line:light-dark(#9fc6d4,#1d4557);--card:light-dark(#fff,#0b2f3e);--mut:light-dark(#4a6f7d,#8fb3c0)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Space Grotesk',Inter,system-ui,sans-serif;font-weight:700;letter-spacing:-.01em}
+.band{padding-block:clamp(24px,3.4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+pre,.scroll{overflow-x:auto}
+code{overflow-wrap:anywhere}
+html{scroll-padding-top:16px}
+
+/* ---------- hero ---------- */
+#hero{background:var(--deep);color:var(--ice)}
+#hero h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 10px}
+#hero p{margin:0;max-width:62ch;color:#b9dbe6;font-size:17px}
+#hero .lang{font-size:14px;margin:0 0 14px}
+.lang a{color:inherit}
+.heroGrid{display:grid;gap:clamp(20px,3vw,40px);grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.heroGrid{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:end}}
+
+/* ---------- plate ---------- */
+.plateBox{background:#0b2f3e;border:1px solid #1d4557;border-radius:10px;padding:12px}
+.plate{display:grid;grid-template-columns:22px repeat(12,minmax(0,1fr));gap:3px;min-width:420px}
+.plate div{font-size:11px;display:grid;place-items:center;color:#8fb3c0}
+.well{aspect-ratio:1;border-radius:50%;background:#123d4d;border:1px solid #1d4557;color:#dff1f7!important;font-size:9px;font-variant-numeric:tabular-nums}
+.well.gc{box-shadow:inset 0 0 0 2px #7fe0c0}
+.well.sc{box-shadow:inset 0 0 0 2px #8fb3c0}
+.plateLeg{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:12px;font-size:12px;color:#b9dbe6}
+.ramp{height:9px;width:110px;border-radius:5px;background:linear-gradient(90deg,#123d4d,#2f7f8f,#7fe0c0,#ff2e7e)}
+.key{display:inline-grid;place-items:center;width:14px;height:14px;border-radius:50%;background:#123d4d}
+
+/* ---------- controls ---------- */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:5px}
+input,select,textarea,button{font:16px/1.4 Inter,system-ui,sans-serif}
+input,select,textarea{width:100%;padding:10px 11px;min-height:44px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px}
+textarea{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;min-height:132px;white-space:pre;line-height:1.5}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--pink);outline-offset:1px}
+button{min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid var(--deep);background:var(--deep);color:var(--ice);cursor:pointer;font-weight:600}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:clamp(14px,2vw,22px)}
+.hint{font-size:13px;color:var(--mut);margin:6px 0 0}
+.warn{color:var(--pink);font-weight:600}
+.lanes{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.lane{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:center}
+.lane b{font-family:'Space Grotesk',sans-serif;text-align:center}
+.lane input{min-height:40px;padding:8px 10px}
+
+/* ---------- results ---------- */
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th{font-size:12px;color:var(--mut);font-weight:600;text-transform:none}
+tbody tr:hover{background:light-dark(#eaf6fa,#0e3a4a)}
+.big{font-family:'Space Grotesk',sans-serif;font-size:clamp(26px,3.4vw,38px);line-height:1}
+.stat{display:grid;gap:4px}
+.stat span{font-size:12px;color:var(--mut)}
+.stats{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.chip{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:var(--pink);color:#fff}
+.chip.n{background:light-dark(#cfe7ee,#164b5e);color:var(--ink)}
+svg{display:block;width:100%;height:auto}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:baseline}
+@media(max-width:600px){
+ table{font-size:13px}
+ .stack thead{display:none}
+ .stack tr{display:grid;padding-block:10px}
+ .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}
+ .stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}
+ .stack td:empty{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<section class="band" id="hero">
+ <div class="wrap heroGrid">
+  <div>
+   <p class="lang"><a href="../" hreflang="es" lang="es">Español</a></p>
+   <h1>MIC Plate Analyzer</h1>
+   <p>Paste the plate reader absorbances, say where the controls are, and get % inhibition, MIC and IC50. Rows with the same name are averaged as replicates.</p>
+   <div class="stats" style="margin-top:26px">
+     <div class="stat"><b class="big" id="hMic">—</b><span>Lowest MIC</span></div>
+     <div class="stat"><b class="big" id="hN">—</b><span>Samples analyzed</span></div>
+     <div class="stat"><b class="big" id="hZ">—</b><span>Plate Z′ factor</span></div>
+   </div>
+  </div>
+  <div class="plateBox">
+   <div class="scroll"><div class="plate" id="plate"></div></div>
+   <div class="plateLeg">
+    <span>0%<span class="ramp" style="margin:0 6px;display:inline-block;vertical-align:middle"></span>100% inhibition</span>
+    <span><span class="key" style="box-shadow:inset 0 0 0 2px #7fe0c0"></span> Growth control</span>
+    <span><span class="key" style="box-shadow:inset 0 0 0 2px #8fb3c0"></span> Sterility control</span>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2 style="font-size:22px;margin:0 0 14px">1 · Paste the absorbances</h2>
+  <div class="card">
+   <label for="raw">Reader data: one line per plate row, separated by tabs, semicolons or spaces</label>
+   <textarea id="raw" spellcheck="false" aria-describedby="rawHint"></textarea>
+   <p class="hint" id="rawHint">Accepts decimal commas (0,345) and row labels at the start (A, B, C…). Header lines with 1 2 3… are ignored.</p>
+   <div class="row" style="margin-top:12px">
+    <button class="ghost" id="btnExample">Load example data</button>
+    <button class="ghost" id="btnClear">Clear</button>
+    <span class="hint" id="parseMsg"></span>
+   </div>
+  </div>
+
+  <h2 style="font-size:22px;margin:30px 0 14px">2 · Plate layout</h2>
+  <div class="card">
+   <div class="grid">
+    <div><label for="orient">Dilutions run</label>
+     <select id="orient"><option value="cols">across columns (1 → 12)</option><option value="rows">down rows (A → H)</option></select></div>
+    <div><label for="c0">Highest concentration</label><input id="c0" type="number" step="any" min="0"></div>
+    <div><label for="unit">Unit</label><input id="unit" type="text"></div>
+    <div><label for="factor">Dilution factor</label><input id="factor" type="number" step="any" min="1.0001"></div>
+    <div><label for="gc">Growth control</label><input id="gc" type="text" inputmode="numeric"></div>
+    <div><label for="sc">Sterility control</label><input id="sc" type="text" inputmode="numeric"></div>
+    <div><label for="thr">MIC threshold (% inhibition)</label><input id="thr" type="number" step="1" min="1" max="100"></div>
+   </div>
+   <p class="hint" id="layoutHint"></p>
+  </div>
+
+  <h2 style="font-size:22px;margin:30px 0 14px">3 · Samples and replicates</h2>
+  <div class="card">
+   <p class="hint" style="margin:0 0 12px">Type the same name in several rows to treat them as replicates of one sample. Leave the name blank to exclude that row from the analysis.</p>
+   <div class="lanes" id="lanes"></div>
+   <div class="row" style="margin-top:14px"><button class="ghost" id="btnFill">Number unnamed rows</button></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" style="background:var(--deep);color:var(--ice)" id="out">
+ <div class="wrap">
+  <h2 style="font-size:clamp(24px,3vw,34px);margin:0 0 6px;color:var(--ice)" id="headline">Results</h2>
+  <p style="margin:0 0 22px;color:#b9dbe6" id="subline"></p>
+  <div class="card" style="background:#0b2f3e;border-color:#1d4557;color:var(--ice)">
+   <div class="scroll"><table id="tblMain" class="stack"></table></div>
+   <div class="row" style="margin-top:14px">
+     <button class="ghost" id="btnCopy" style="color:var(--ice);border-color:#1d4557">Copy results table</button>
+     <button class="ghost" id="btnCopyFull" style="color:var(--ice);border-color:#1d4557">Copy % inhibition matrix</button>
+     <span class="hint" id="copyMsg" style="color:#7fe0c0"></span>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2 style="font-size:22px;margin:0 0 4px">Dose-response curves</h2>
+  <p class="hint" style="margin:0 0 16px">Mean of the replicates ± standard deviation. The dashed line marks the MIC threshold; the pink band, 50% inhibition.</p>
+  <div class="card">
+   <svg id="chart" role="img" aria-label="Inhibition versus concentration curves"></svg>
+   <div id="legend" style="margin-top:12px;font-size:13px"></div>
+  </div>
+
+  <h2 style="font-size:22px;margin:30px 0 14px">% inhibition per well</h2>
+  <div class="card"><div class="scroll"><table id="tblWells"></table></div></div>
+
+  <h2 style="font-size:clamp(24px,3vw,32px);margin:38px 0 4px">Statistics</h2>
+  <p class="hint" style="margin:0 0 16px;max-width:66ch">What the data from this plate can and cannot support. Read the note on replicates at the end of this section first: everything else depends on it.</p>
+
+  <div class="card">
+   <div class="grid">
+    <div><label for="repType">Replicates are</label>
+     <select id="repType">
+      <option value="tec">technical (same plate or same day)</option>
+      <option value="bio">biological (independent experiments)</option>
+     </select></div>
+    <div><label for="cmpIdx">Concentration to compare</label><select id="cmpIdx"></select></div>
+    <div><label for="fixAsym">Curve asymptotes</label>
+     <select id="fixAsym">
+      <option value="1">fixed at 0% and 100%</option>
+      <option value="0">free (estimated)</option>
+     </select></div>
+   </div>
+   <p class="hint" id="repNote" style="margin-top:12px"></p>
+  </div>
+
+  <h3 style="font-size:18px;margin:28px 0 10px">Curve fit · 4-parameter logistic model</h3>
+  <div class="card"><div class="scroll"><table id="tblFit" class="stack"></table></div>
+   <p class="hint" id="fitNote" style="margin-top:10px"></p></div>
+
+  <h3 style="font-size:18px;margin:28px 0 10px">Do the samples differ at that concentration?</h3>
+  <div class="card">
+   <p id="anovaOut" style="margin:0 0 14px"></p>
+   <div class="scroll"><table id="tblPairs" class="stack"></table></div>
+   <p class="hint" id="pairNote" style="margin-top:10px"></p>
+  </div>
+
+  <h3 style="font-size:18px;margin:28px 0 10px">Where the curves separate</h3>
+  <div class="card"><div class="scroll"><table id="tblByConc"></table></div>
+   <p class="hint" style="margin-top:10px">One test per concentration in the series, with Holm-corrected p values for multiple comparisons. Use it to see in which part of the curve the difference appears, not to pick the best-looking part afterwards.</p></div>
+
+  <h3 style="font-size:18px;margin:28px 0 10px">IC50 comparison</h3>
+  <div class="card"><div class="scroll"><table id="tblIC" class="stack"></table></div>
+   <p class="hint" id="icNote" style="margin-top:10px"></p></div>
+
+  <h3 style="font-size:18px;margin:28px 0 10px">Plate quality control</h3>
+  <div class="card" id="qcBox"></div>
+
+  <div class="card" style="margin-top:28px;border-left:4px solid var(--pink)">
+   <h3 style="margin:0 0 8px;font-size:17px">Before you put a p value in a manuscript</h3>
+   <p class="hint" id="caveat1" style="margin:0 0 8px"></p>
+   <p class="hint" style="margin:0 0 8px"><b>A MIC is not a continuous measurement.</b> It comes from a series of twofold dilutions, so it can only take the values in that series. A difference of a single dilution step is within the accepted error of the assay (essential agreement, ±1 dilution): do not report it as a real difference. To claim that two samples differ in potency, rely on the IC50 and the full curve, which do use all the information.</p>
+   <p class="hint" style="margin:0 0 8px"><b>With three replicates, statistical power is very low.</b> A non-significant result with n = 3 is hardly ever evidence of no difference; it usually means there are too few data. And a p value just below 0.05 with n = 3 is fragile: it changes if you repeat the experiment. Look at the effect size and its confidence interval, both in the tables above, before the asterisk.</p>
+   <p class="hint" style="margin:0"><b>Percent inhibition is bounded between 0 and 100.</b> Near the extremes the variance is compressed and t-based tests lose validity. Comparisons on the plateau (almost complete or almost no inhibition) are the least reliable; those in the transition zone are the most informative.</p>
+  </div>
+
+  <div class="card" style="margin-top:30px">
+   <h3 style="margin:0 0 8px;font-size:17px">How it is calculated</h3>
+   <p class="hint" style="margin:0 0 8px">Blank = mean of the sterility wells. Growth = mean of the growth controls minus the blank.</p>
+   <p class="hint" style="margin:0 0 8px"><b>% inhibition</b> = 100 × (1 − (A<sub>well</sub> − blank) / (A<sub>growth</sub> − blank)).</p>
+   <p class="hint" style="margin:0 0 8px"><b>MIC</b> = the lowest concentration that reaches the threshold and above which every higher concentration also reaches it. If the highest one does not reach the threshold, the result is reported as “&gt;” that concentration.</p>
+   <p class="hint" style="margin:0 0 8px"><b>IC50</b> = linear interpolation on log₂ concentration between the two points that cross 50% inhibition.</p>
+   <p class="hint" style="margin:0 0 8px"><b>Z′</b> = 1 − 3(σ<sub>growth</sub> + σ<sub>sterility</sub>) / |µ<sub>growth</sub> − µ<sub>sterility</sub>|. Above 0.5 the plate is considered robust.</p>
+   <p class="hint" style="margin:0 0 8px"><b>4-parameter logistic fit</b>: y = B + (T − B) / (1 + 10<sup>h(log₁₀IC50 − log₁₀c)</sup>), where B and T are the lower and upper asymptotes and h the Hill slope. It is fitted by least squares with the Nelder-Mead algorithm. With free asymptotes, the reported IC50 is the concentration at which the fitted curve crosses 50% inhibition, which is not the inflection point unless B = 0 and T = 100.</p>
+   <p class="hint" style="margin:0 0 8px"><b>Tests</b>: Welch’s t test, which does not assume equal variances, and Welch’s ANOVA for the overall test. The p values of the pairwise comparisons are corrected with Holm’s method, which controls the family-wise error rate without being as conservative as Bonferroni. The 95% confidence intervals of the differences use the Welch-Satterthwaite degrees of freedom.</p>
+   <p class="hint" style="margin:0 0 8px"><b>IC50 comparison</b>: a curve is fitted to each replicate separately, the log₁₀ of its IC50 is taken, and those values are compared. IC50 values are approximately lognormal, so the reported average is the geometric mean, and the interval is calculated on the log scale before transforming back.</p>
+   <p class="hint" style="margin:0"><b>CV</b> = σ/µ of the replicates at each concentration. <b>Essential agreement</b> = proportion of replicates whose MIC is within ±1 twofold dilution of the modal MIC of that sample.</p>
+  </div>
+  <div class="card" id="citar" style="margin-top:22px">
+   <h3 style="margin:0 0 8px;font-size:17px">How to cite</h3>
+   <p class="hint" style="margin:0 0 6px">If you find it useful in a publication, please cite it as:</p>
+   <p style="margin:0 0 14px;font-size:15px;overflow-wrap:anywhere" id="citaT">Álvarez-Martínez FJ. MIC Plate Analyzer [web application]. 2026. <a href="https://f-j-a-m.github.io/analizador-mic/en/">https://f-j-a-m.github.io/analizador-mic/en/</a></p>
+   <div class="row"><button type="button" class="ghost sm" data-cita="txt">Copy citation</button><button type="button" class="ghost sm" data-cita="bib">BibTeX</button><button type="button" class="ghost sm" data-cita="ris">RIS</button></div>
+  </div>
+  <p class="hint" style="margin:20px 0 0"><a href="https://f-j-a-m.github.io/en/" style="color:inherit">Francisco Javier Álvarez-Martínez</a> · Open source under the <a style="color:inherit" href="../LICENSE">MIT license</a>: this page is a single file you can save, inspect and modify.</p>
+ </div>
+</section>
+
+<script>
+{
+const ROWL=['A','B','C','D','E','F','G','H'];
+const COLS=12, ROWS=8;
+const PAL=['#ff2e7e','#2f7f8f','#7fe0c0','#f2a900','#9b6bd6','#e4002b','#3b7dd8','#d1577a','#5aa469','#b07d2b','#6f8fa6','#c74ec0'];
+const EXAMPLE=
+`A\t0,048\t0,052\t0,061\t0,074\t0,118\t0,402\t0,688\t0,742\t0,769\t0,781\t0,792\t0,046
+B\t0,051\t0,049\t0,058\t0,081\t0,131\t0,381\t0,701\t0,755\t0,773\t0,788\t0,805\t0,044
+C\t0,047\t0,050\t0,055\t0,069\t0,105\t0,369\t0,672\t0,738\t0,761\t0,776\t0,781\t0,047
+D\t0,053\t0,056\t0,064\t0,072\t0,249\t0,588\t0,719\t0,758\t0,770\t0,784\t0,796\t0,045
+E\t0,050\t0,054\t0,066\t0,079\t0,268\t0,601\t0,733\t0,764\t0,779\t0,791\t0,788\t0,043
+F\t0,049\t0,051\t0,060\t0,068\t0,231\t0,572\t0,705\t0,749\t0,766\t0,779\t0,799\t0,048
+G\t0,052\t0,398\t0,655\t0,721\t0,758\t0,772\t0,781\t0,786\t0,790\t0,795\t0,786\t0,045
+H\t0,055\t0,411\t0,668\t0,735\t0,764\t0,781\t0,788\t0,792\t0,797\t0,801\t0,793\t0,046`;
+const EXNAMES={A:'Pomegranate extract',B:'Pomegranate extract',C:'Pomegranate extract',D:'Cistus extract',E:'Cistus extract',F:'Cistus extract',G:'CuONPs',H:'CuONPs'};
+
+const DEF={raw:'',c0:1024,factor:2,unit:'µg/mL',thr:90,gc:'11',sc:'12',orient:'cols',names:{},repType:'tec',fixAsym:'1',cmpIdx:4};
+let S=Object.assign({},DEF,{names:{}});
+let model=null;
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(v,d=1)=>v==null||!isFinite(v)?'—':v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtC=v=>v==null||!isFinite(v)?'—':(v>=100?v.toLocaleString('en-US',{maximumFractionDigits:0}):v.toLocaleString('en-US',{maximumFractionDigits:v<1?3:2}));
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN;
+const sd=a=>{if(a.length<2)return 0;const m=mean(a);return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1))};
+
+/* ---------- distribuciones ---------- */
+function lnGamma(x){
+ const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];
+ let y=x,tmp=x+5.5;tmp-=(x+0.5)*Math.log(tmp);let ser=1.000000000190015;
+ for(let j=0;j<6;j++)ser+=c[j]/++y;
+ return -tmp+Math.log(2.5066282746310005*ser/x);
+}
+function betacf(a,b,x){
+ const FPMIN=1e-300;
+ let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;
+ if(Math.abs(d)<FPMIN)d=FPMIN;
+ d=1/d;let h=d;
+ for(let m=1;m<=300;m++){
+  const m2=2*m;
+  let aa=m*(b-m)*x/((qam+m2)*(a+m2));
+  d=1+aa*d;if(Math.abs(d)<FPMIN)d=FPMIN;
+  c=1+aa/c;if(Math.abs(c)<FPMIN)c=FPMIN;
+  d=1/d;h*=d*c;
+  aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));
+  d=1+aa*d;if(Math.abs(d)<FPMIN)d=FPMIN;
+  c=1+aa/c;if(Math.abs(c)<FPMIN)c=FPMIN;
+  d=1/d;const del=d*c;h*=del;
+  if(Math.abs(del-1)<3e-12)break;
+ }
+ return h;
+}
+function ibeta(a,b,x){
+ if(!(a>0&&b>0)||!isFinite(x))return NaN;
+ if(x<=0)return 0;
+ if(x>=1)return 1;
+ const bt=Math.exp(lnGamma(a+b)-lnGamma(a)-lnGamma(b)+a*Math.log(x)+b*Math.log(1-x));
+ return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b;
+}
+const tP=(t,df)=>!(df>0)||!isFinite(t)?NaN:ibeta(df/2,0.5,df/(df+t*t));
+const fP=(F,d1,d2)=>!(F>0&&d1>0&&d2>0)?NaN:ibeta(d2/2,d1/2,d2/(d2+d1*F));
+function tCrit(df){
+ if(!(df>0))return NaN;
+ let lo=0,hi=400;
+ for(let i=0;i<120;i++){const mid=(lo+hi)/2;if(tP(mid,df)>0.05)lo=mid;else hi=mid}
+ return (lo+hi)/2;
+}
+const VFLOOR=1e-9;
+function welch(a,b){
+ if(a.length<2||b.length<2)return null;
+ const ma=mean(a),mb=mean(b),va=Math.max(sd(a)**2,VFLOOR),vb=Math.max(sd(b)**2,VFLOOR);
+ const se=Math.sqrt(va/a.length+vb/b.length);
+ const t=(ma-mb)/se;
+ const df=(va/a.length+vb/b.length)**2/((va/a.length)**2/(a.length-1)+(vb/b.length)**2/(b.length-1));
+ const tc=tCrit(df);
+ return {diff:ma-mb,t,df,p:tP(t,df),se,lo:ma-mb-tc*se,hi:ma-mb+tc*se};
+}
+function welchAnova(gs){
+ const g=gs.filter(a=>a.length>=2);
+ const k=g.length;
+ if(k<2)return null;
+ const w=g.map(a=>a.length/Math.max(sd(a)**2,VFLOOR));
+ const sw=w.reduce((s,x)=>s+x,0);
+ const mw=g.reduce((s,a,i)=>s+w[i]*mean(a),0)/sw;
+ const num=g.reduce((s,a,i)=>s+w[i]*(mean(a)-mw)**2,0)/(k-1);
+ const lam=g.reduce((s,a,i)=>s+(1-w[i]/sw)**2/(a.length-1),0);
+ if(!(lam>0))return null;
+ const F=num/(1+2*(k-2)/(k*k-1)*lam), df2=(k*k-1)/(3*lam);
+ return {F,df1:k-1,df2,p:fP(F,k-1,df2),k};
+}
+function holm(ps){
+ const out=ps.map(()=>NaN);
+ const idx=ps.map((p,i)=>i).filter(i=>isFinite(ps[i]));
+ idx.sort((a,b)=>ps[a]-ps[b]);
+ let prev=0;
+ idx.forEach((i,r)=>{prev=Math.max(prev,Math.min(1,(idx.length-r)*ps[i]));out[i]=prev});
+ return out;
+}
+const stars=p=>!isFinite(p)?'':p<0.001?'***':p<0.01?'**':p<0.05?'*':'ns';
+
+/* ---------- ajuste logístico de 4 parámetros ---------- */
+function nelder(f,x0,step){
+ const n=x0.length;
+ let sx=[x0.slice()];
+ for(let i=0;i<n;i++){const p=x0.slice();p[i]+=step[i];sx.push(p)}
+ let fv=sx.map(f);
+ for(let it=0;it<600;it++){
+  const ord=fv.map((_,i)=>i).sort((a,b)=>fv[a]-fv[b]);
+  sx=ord.map(i=>sx[i]);fv=ord.map(i=>fv[i]);
+  if(Math.abs(fv[n]-fv[0])<=1e-12*(Math.abs(fv[0])+1e-12))break;
+  const cen=Array.from({length:n},(_,j)=>sx.slice(0,n).reduce((s,p)=>s+p[j],0)/n);
+  const refl=cen.map((c,j)=>2*c-sx[n][j]),fr=f(refl);
+  if(fr<fv[0]){
+   const ex=cen.map((c,j)=>3*c-2*sx[n][j]),fe=f(ex);
+   if(fe<fr){sx[n]=ex;fv[n]=fe}else{sx[n]=refl;fv[n]=fr}
+  }else if(fr<fv[n-1]){sx[n]=refl;fv[n]=fr}
+  else{
+   const co=cen.map((c,j)=>c+0.5*(sx[n][j]-c)),fc=f(co);
+   if(fc<fv[n]){sx[n]=co;fv[n]=fc}
+   else for(let i=1;i<=n;i++){sx[i]=sx[i].map((v,j)=>sx[0][j]+0.5*(v-sx[0][j]));fv[i]=f(sx[i])}
+  }
+ }
+ const b=fv.indexOf(Math.min(...fv));
+ return {x:sx[b],f:fv[b]};
+}
+function fit4PL(conc,y,fix){
+ const xs=[],ys=[];
+ conc.forEach((c,i)=>{const v=y[i];if(v!=null&&isFinite(v)&&c>0){xs.push(Math.log10(c));ys.push(v)}});
+ const need=fix?3:5;
+ if(xs.length<need)return null;
+ const B0=fix?0:Math.min(...ys),T0=fix?100:Math.max(...ys);
+ const mid=(B0+T0)/2;
+ let L0=mean(xs);
+ for(let i=0;i<xs.length-1;i++){const a=ys[i],b=ys[i+1];if((a-mid)*(b-mid)<=0&&a!==b){L0=xs[i]+(a-mid)/(a-b)*(xs[i+1]-xs[i]);break}}
+ const ev=(p,x)=>p[0]+(p[1]-p[0])/(1+Math.pow(10,p[3]*(p[2]-x)));
+ const sse=p=>{
+  if(!(p[3]>0.05&&p[3]<15))return 1e12;
+  if(!fix&&(p[0]<-60||p[1]>180||p[1]-p[0]<5))return 1e12;
+  let s=0;for(let i=0;i<xs.length;i++){const d=ys[i]-ev(p,xs[i]);s+=d*d}
+  return isFinite(s)?s:1e12;
+ };
+ let p;
+ if(fix){const r=nelder(q=>sse([0,100,q[0],q[1]]),[L0,1],[0.35,0.45]);p=[0,100,r.x[0],r.x[1]]}
+ else{p=nelder(sse,[B0,T0,L0,1],[6,6,0.35,0.45]).x}
+ const ss=sse(p);
+ if(ss>=1e12)return null;
+ const my=mean(ys),tot=ys.reduce((s,v)=>s+(v-my)**2,0);
+ const ratio=(p[1]-50)/(50-p[0]);
+ const ic50=ratio>0?Math.pow(10,p[2]-Math.log10(ratio)/p[3]):null;
+ return {B:p[0],T:p[1],L:p[2],h:p[3],ic50,r2:tot>0?1-ss/tot:NaN,rmse:Math.sqrt(ss/xs.length),n:xs.length,at:x=>ev(p,x)};
+}
+function geo(logs){
+ if(!logs.length)return null;
+ const m=mean(logs);
+ if(logs.length<2)return {v:Math.pow(10,m),lo:null,hi:null,n:1};
+ const se=sd(logs)/Math.sqrt(logs.length),tc=tCrit(logs.length-1);
+ return {v:Math.pow(10,m),lo:Math.pow(10,m-tc*se),hi:Math.pow(10,m+tc*se),n:logs.length};
+}
+
+/* ---------- parsing ---------- */
+function parseCell(t){
+ t=t.trim();
+ if(!t)return null;
+ if(/^-?\d+(\.\d+)?,\d+$/.test(t))t=t.replace(/\./g,'').replace(',','.');
+ else if(/^-?\d*,\d+$/.test(t))t=t.replace(',','.');
+ const v=Number(t);
+ return isFinite(v)?v:null;
+}
+function parseMatrix(raw){
+ const out=[],notes=[];
+ const lines=raw.split(/\r?\n/).filter(l=>l.trim()!=='');
+ const sep=/\t/.test(raw)?/\t/:(/;/.test(raw)?/;/:/[ ,]+/);
+ for(const line of lines){
+  let cells=line.split(sep).map(c=>c.trim());
+  if(cells.length&&/^[A-Ha-h]$/.test(cells[0]))cells=cells.slice(1);
+  const vals=cells.map(parseCell).filter(v=>v!==null);
+  if(!vals.length)continue;
+  const ints=vals.every(v=>Number.isInteger(v)&&v>=1&&v<=12);
+  if(ints&&vals.length>=10&&out.length===0){notes.push('cabecera');continue}
+  out.push(vals);
+ }
+ return {m:out,notes};
+}
+function parseIdx(txt,max){
+ const set=new Set();
+ String(txt||'').split(/[^0-9A-Ha-h]+/).forEach(t=>{
+  if(!t)return;
+  if(/^\d+$/.test(t)){const n=+t;if(n>=1&&n<=max)set.add(n-1)}
+  else{const i=ROWL.indexOf(t.toUpperCase());if(i>=0&&i<max)set.add(i)}
+ });
+ return [...set].sort((a,b)=>a-b);
+}
+
+/* ---------- model ---------- */
+function build(){
+ const {m,notes}=parseMatrix(S.raw);
+ const nLane=S.orient==='cols'?ROWS:COLS;
+ const nStep=S.orient==='cols'?COLS:ROWS;
+ const laneL=S.orient==='cols'?ROWL:Array.from({length:COLS},(_,i)=>String(i+1));
+ const stepL=S.orient==='cols'?Array.from({length:COLS},(_,i)=>String(i+1)):ROWL;
+
+ // plate matrix as rows x cols (always 8x12 shaped as given)
+ const plate=Array.from({length:ROWS},(_,r)=>Array.from({length:COLS},(_,c)=>m[r]&&m[r][c]!=null?m[r][c]:null));
+ // lane-major grid: grid[lane][step]
+ const grid=Array.from({length:nLane},(_,l)=>Array.from({length:nStep},(_,s)=>S.orient==='cols'?plate[l][s]:plate[s][l]));
+
+ const gcI=parseIdx(S.gc,nStep), scI=parseIdx(S.sc,nStep);
+ const ctrl=new Set([...gcI,...scI]);
+ const dil=[];for(let s=0;s<nStep;s++)if(!ctrl.has(s))dil.push(s);
+
+ const named=[];
+ for(let l=0;l<nLane;l++){const n=(S.names[laneL[l]]||'').trim();if(n)named.push({l,n})}
+ const active=named.length?named.map(o=>o.l):[];
+
+ const gcVals=[],scVals=[];
+ const pool=active.length?active:Array.from({length:nLane},(_,i)=>i);
+ for(const l of pool){for(const s of gcI){const v=grid[l][s];if(v!=null)gcVals.push(v)}for(const s of scI){const v=grid[l][s];if(v!=null)scVals.push(v)}}
+ const blank=scVals.length?mean(scVals):0;
+ const gmu=gcVals.length?mean(gcVals):NaN;
+ const span=gmu-blank;
+ const zp=(gcVals.length>1&&scVals.length>1&&Math.abs(gmu-mean(scVals))>0)?1-3*(sd(gcVals)+sd(scVals))/Math.abs(gmu-mean(scVals)):null;
+
+ const conc=dil.map((_,i)=>S.c0/Math.pow(S.factor,i));
+ const inh=(v)=>v==null||!isFinite(span)||span<=0?null:100*(1-(v-blank)/span);
+
+ // per-lane inhibition
+ const laneInh=Array.from({length:nLane},(_,l)=>dil.map(s=>inh(grid[l][s])));
+
+ // group by sample name
+ const groups=new Map();
+ for(const {l,n} of named){
+  const k=n.toLowerCase();
+  if(!groups.has(k))groups.set(k,{name:n,lanes:[]});
+  groups.get(k).lanes.push(l);
+ }
+ const samples=[...groups.values()].map((g,gi)=>{
+  const series=g.lanes.map(l=>laneInh[l]);
+  const avg=conc.map((_,i)=>{const col=series.map(r=>r[i]).filter(v=>v!=null&&isFinite(v));return col.length?mean(col):null});
+  const dev=conc.map((_,i)=>{const col=series.map(r=>r[i]).filter(v=>v!=null&&isFinite(v));return col.length>1?sd(col):0});
+  const mics=series.map(r=>micOf(r,conc,S.thr));
+  const fix=S.fixAsym!=='0';
+  const repFits=series.map(r=>fit4PL(conc,r,fix));
+  const logs=repFits.filter(f=>f&&f.ic50>0).map(f=>Math.log10(f.ic50));
+  const cv=conc.map((_,i)=>{const col=series.map(r=>r[i]).filter(v=>v!=null&&isFinite(v));
+    if(col.length<2)return null;const m=mean(col);return Math.abs(m)<1?null:100*sd(col)/Math.abs(m)});
+  return {name:g.name,lanes:g.lanes,laneNames:g.lanes.map(l=>laneL[l]),series,avg,dev,cv,
+          mic:micOf(avg,conc,S.thr),mics,ic50:ic50Of(avg,conc),
+          fit:fit4PL(conc,avg,fix),repFits,logIC:logs,gm:geo(logs),color:PAL[gi%PAL.length]};
+ });
+
+ return {plate,grid,nLane,nStep,laneL,stepL,gcI,scI,dil,conc,blank,gmu,span,zp,laneInh,samples,rows:m.length,notes,inh};
+}
+function micOf(arr,conc,thr){
+ if(!arr.length)return null;
+ let last=-1;
+ for(let i=0;i<arr.length;i++){const v=arr[i];if(v!=null&&isFinite(v)&&v>=thr)last=i;else break}
+ if(last<0)return {above:true,value:conc[0]};
+ return {above:false,value:conc[last]};
+}
+function ic50Of(arr,conc){
+ for(let i=0;i<arr.length-1;i++){
+  const a=arr[i],b=arr[i+1];
+  if(a==null||b==null||!isFinite(a)||!isFinite(b))continue;
+  if((a-50)*(b-50)<=0&&a!==b){
+   const t=(a-50)/(a-b);
+   return Math.pow(2,Math.log2(conc[i])+t*(Math.log2(conc[i+1])-Math.log2(conc[i])));
+  }
+ }
+ return null;
+}
+const micTxt=(m,u)=>m==null?'—':(m.above?'>'+fmtC(m.value):fmtC(m.value))+' '+u;
+
+/* ---------- render ---------- */
+function rampColor(p){
+ if(p==null||!isFinite(p))return '#123d4d';
+ const x=Math.max(0,Math.min(100,p))/100;
+ const stops=[[0,[18,61,77]],[.45,[47,127,143]],[.78,[127,224,192]],[1,[255,46,126]]];
+ let a=stops[0],b=stops[stops.length-1];
+ for(let i=0;i<stops.length-1;i++)if(x>=stops[i][0]&&x<=stops[i+1][0]){a=stops[i];b=stops[i+1];break}
+ const t=b[0]===a[0]?0:(x-a[0])/(b[0]-a[0]);
+ return 'rgb('+a[1].map((v,i)=>Math.round(v+t*(b[1][i]-v))).join(',')+')';
+}
+function drawPlate(){
+ const M=model,p=$('plate');
+ let h='<div></div>'+Array.from({length:COLS},(_,c)=>'<div>'+(c+1)+'</div>').join('');
+ for(let r=0;r<ROWS;r++){
+  h+='<div>'+ROWL[r]+'</div>';
+  for(let c=0;c<COLS;c++){
+   const step=M.nStep===COLS?c:r, lane=M.nStep===COLS?r:c;
+   const v=M.plate[r][c];
+   const isGC=M.gcI.includes(step),isSC=M.scI.includes(step);
+   let pc=null;
+   if(!isGC&&!isSC&&v!=null){const di=M.dil.indexOf(step);if(di>=0)pc=M.laneInh[lane]?M.laneInh[lane][di]:null}
+   const bg=isSC?'#123d4d':(isGC?'#0f3647':rampColor(pc));
+   const lab=v==null?'':(pc!=null&&isFinite(pc)?Math.round(pc):'');
+   h+='<div class="well'+(isGC?' gc':'')+(isSC?' sc':'')+'" style="background:'+bg+'" title="'+esc(ROWL[r]+(c+1)+' · A='+(v==null?'no data':fmt(v,3))+(pc!=null&&isFinite(pc)?' · '+fmt(pc)+'% inhibition':''))+'">'+lab+'</div>';
+  }
+ }
+ p.innerHTML=h;
+}
+function drawMain(){
+ const M=model,u=S.unit;
+ const t=$('tblMain');
+ if(!M.samples.length){
+  t.innerHTML='<tbody><tr><td style="border:0;padding:0">Name at least one row in step 3 to see results.</td></tr></tbody>';
+  $('headline').textContent='Results';$('subline').textContent='';
+  return;
+ }
+ const head='<thead><tr><th>Sample</th><th>Replicates</th><th>MIC ('+esc(u)+')</th><th>IC50 ('+esc(u)+')</th><th>Max. inhibition</th><th>MIC per replicate</th></tr></thead>';
+ const body=M.samples.map(s=>{
+  const maxI=Math.max(...s.avg.filter(v=>v!=null&&isFinite(v)),-Infinity);
+  return '<tr><td><span class="swatch" style="background:'+s.color+'"></span>'+esc(s.name)+'</td>'+
+   '<td>'+s.laneNames.map(esc).join(', ')+' <span class="chip n">n='+s.lanes.length+'</span></td>'+
+   '<td><b>'+esc(micTxt(s.mic,''))+'</b></td>'+
+   '<td>'+fmtC(s.ic50)+'</td>'+
+   '<td>'+(isFinite(maxI)?fmt(maxI)+'%':'—')+'</td>'+
+   '<td style="color:var(--mut)">'+s.mics.map(m=>esc(micTxt(m,''))).join(' · ')+'</td></tr>';
+ }).join('');
+ t.innerHTML=head+'<tbody>'+body+'</tbody>';
+
+ const valid=M.samples.filter(s=>s.mic&&!s.mic.above);
+ const best=valid.length?valid.reduce((a,b)=>a.mic.value<=b.mic.value?a:b):null;
+ $('headline').textContent=best?best.name+': MIC '+micTxt(best.mic,u):'Plate results';
+ $('subline').textContent=M.span>0
+   ?'Growth '+fmt(M.gmu,3)+' · blank '+fmt(M.blank,3)+' · threshold '+S.thr+'% inhibition · '+M.samples.length+' sample(s)'
+   :'Check the controls: the signal window is zero or negative, so % inhibition cannot be calculated.';
+ $('hMic').textContent=best?(best.mic.above?'>':'')+fmtC(best.mic.value):'—';
+ $('hN').textContent=M.samples.length||'—';
+ $('hZ').textContent=M.zp==null?'—':fmt(M.zp,2);
+ $('hZ').style.color=M.zp!=null&&M.zp<0.5?'var(--pink)':'';
+}
+function drawWells(){
+ const M=model,t=$('tblWells');
+ if(!M.samples.length){t.innerHTML='<tbody><tr><td style="border:0;padding:0;color:var(--mut)">No named samples.</td></tr></tbody>';return}
+ const head='<thead><tr><th>Sample</th><th>Rep.</th>'+M.conc.map(c=>'<th>'+fmtC(c)+'</th>').join('')+'</tr></thead>';
+ let body='';
+ for(const s of M.samples){
+  s.series.forEach((r,i)=>{
+   body+='<tr><td>'+(i===0?'<span class="swatch" style="background:'+s.color+'"></span>'+esc(s.name):'')+'</td><td style="color:var(--mut)">'+esc(s.laneNames[i])+'</td>'+
+    r.map(v=>'<td style="background:'+(v==null?'transparent':rampColor(v))+';color:'+(v!=null&&v>60?'#fff':'inherit')+'">'+(v==null?'—':fmt(v,0))+'</td>').join('')+'</tr>';
+  });
+  if(s.lanes.length>1)
+   body+='<tr><td></td><td><b>mean</b></td>'+s.avg.map((v,i)=>'<td><b>'+(v==null?'—':fmt(v,0))+'</b><br><span style="font-size:11px;color:var(--mut)">±'+fmt(s.dev[i],0)+'</span></td>').join('')+'</tr>';
+ }
+ t.innerHTML=head+'<tbody>'+body+'</tbody>';
+}
+/* ---------- estadística ---------- */
+function cmpIndex(){
+ const M=model;
+ if(!M.conc.length)return 0;
+ const n=Math.max(0,Math.min(M.conc.length-1,Number(S.cmpIdx)));
+ return isFinite(n)?n:0;
+}
+function pairsAt(idx){
+ const M=model,out=[];
+ for(let i=0;i<M.samples.length;i++)for(let j=i+1;j<M.samples.length;j++){
+  const a=M.samples[i].series.map(r=>r[idx]).filter(v=>v!=null&&isFinite(v));
+  const b=M.samples[j].series.map(r=>r[idx]).filter(v=>v!=null&&isFinite(v));
+  out.push({a:M.samples[i],b:M.samples[j],w:welch(a,b),na:a.length,nb:b.length});
+ }
+ const adj=holm(out.map(o=>o.w?o.w.p:NaN));
+ out.forEach((o,i)=>o.padj=adj[i]);
+ return out;
+}
+function drawStats(){
+ const M=model,u=S.unit,bio=S.repType==='bio';
+ const sel=$('cmpIdx');
+ const want=M.conc.map(c=>fmtC(c)).join('|');
+ if(sel.dataset.k!==want){
+  sel.dataset.k=want;
+  sel.innerHTML=M.conc.map((c,i)=>'<option value="'+i+'">'+esc(fmtC(c))+' '+esc(u)+'</option>').join('');
+ }
+ const idx=cmpIndex();
+ if(String(sel.value)!==String(idx))sel.value=String(idx);
+
+ $('repNote').innerHTML=bio
+  ?'Biological replicates: the tests estimate the variability between experiments, which is the one that matters for generalizing. A result here does support a claim about the samples.'
+  :'<b class="warn">Technical replicates.</b> Wells on the same plate share inoculum batch, medium and handling, so they are not independent observations. The tests below describe <i>this plate</i>, not the difference between the substances. To claim that two extracts differ, repeat the experiment on independent days and declare the replicates as biological here.';
+ $('caveat1').innerHTML=bio
+  ?'<b>You have declared biological replicates.</b> Check that they really are: independent experiments, with separately prepared inoculum. The right approach is to average the technical wells of each experiment first and enter those averages here; entering every well from every day inflates n and makes the p values too small.'
+  :'<b>You have declared technical replicates, and that rules out any p value as biological evidence.</b> This is the most common mistake in this kind of assay: three wells on the same plate give tiny p values because they measure the precision of the pipette, not the difference between the samples. Use this section as quality control and as a description, and repeat the assay on independent days before claiming anything.';
+
+ // --- ajuste 4PL ---
+ const fitRows=M.samples.map(s=>{
+  const f=s.fit;
+  return '<tr><td><span class="swatch" style="background:'+s.color+'"></span>'+esc(s.name)+'</td>'+
+   '<td>'+(f&&f.ic50?fmtC(f.ic50):'—')+'</td>'+
+   '<td>'+(s.gm&&s.gm.lo?fmtC(s.gm.v)+' <span style="color:var(--mut)">('+fmtC(s.gm.lo)+'–'+fmtC(s.gm.hi)+')</span>':(s.gm?fmtC(s.gm.v):'—'))+'</td>'+
+   '<td>'+(f?fmt(f.h,2):'—')+'</td>'+
+   '<td>'+(f&&isFinite(f.r2)?fmt(f.r2,3):'—')+'</td>'+
+   '<td>'+(f?fmt(f.rmse,1):'—')+'</td>'+
+   '<td>'+(f?fmt(f.B,0)+' – '+fmt(f.T,0)+'%':'—')+'</td></tr>';
+ }).join('');
+ $('tblFit').innerHTML='<thead><tr><th>Sample</th><th>IC50 of the mean curve ('+esc(u)+')</th><th>Geometric mean IC50 (95% CI)</th><th>Hill slope</th><th>R²</th><th>RMSE (%)</th><th>Asymptotes</th></tr></thead><tbody>'+
+  (fitRows||'<tr><td>No samples.</td></tr>')+'</tbody>';
+ const bad=M.samples.filter(s=>!s.fit);
+ const poor=M.samples.filter(s=>s.fit&&isFinite(s.fit.r2)&&s.fit.r2<0.9);
+ $('fitNote').innerHTML=[
+  'The IC50 in column 2 comes from fitting the curve to the average of the replicates; the one in column 3, from fitting a curve to each replicate and averaging on the log scale. Use the third one for comparisons, because it carries its own uncertainty.',
+  bad.length?'<b class="warn">No fit for: '+bad.map(s=>esc(s.name)).join(', ')+'.</b> This usually happens when the curve does not cover the transition: you need concentrations on both sides of the IC50.':'',
+  poor.length?'<b class="warn">Poor fit (R² &lt; 0.9) in: '+poor.map(s=>esc(s.name)).join(', ')+'.</b> Check those wells before using their IC50.':'',
+  M.samples.some(s=>s.fit&&s.fit.ic50&&(s.fit.ic50>M.conc[0]||s.fit.ic50<M.conc[M.conc.length-1]))?'<b class="warn">Some IC50 values fall outside the tested range</b>, so they are extrapolations: test more concentrations before accepting them.':''
+ ].filter(Boolean).join('<br>');
+
+ // --- ANOVA + pares ---
+ const groups=M.samples.map(s=>s.series.map(r=>r[idx]).filter(v=>v!=null&&isFinite(v)));
+ const an=welchAnova(groups);
+ const cTxt=M.conc.length?fmtC(M.conc[idx])+' '+u:'—';
+ if(!an)$('anovaOut').innerHTML='<span style="color:var(--mut)">The overall test needs at least two samples with two replicates each.</span>';
+ else $('anovaOut').innerHTML='A <b>'+esc(cTxt)+'</b>, Welch’s ANOVA between '+an.k+' samples: <b>F('+fmt(an.df1,0)+'; '+fmt(an.df2,1)+') = '+fmt(an.F,2)+'</b>, p = <b>'+(an.p<0.001?'&lt;0.001':fmt(an.p,3))+'</b> '+
+  (an.p<0.05?'— at least one sample differs from another at that concentration.':'— no difference is detected at that concentration.');
+
+ const prs=pairsAt(idx);
+ $('tblPairs').innerHTML='<thead><tr><th>Comparison</th><th>Difference (inhibition points)</th><th>95% CI</th><th>t</th><th>df</th><th>p</th><th>corrected p (Holm)</th></tr></thead><tbody>'+
+  (prs.length?prs.map(o=>!o.w
+   ?'<tr><td>'+esc(o.a.name)+' vs '+esc(o.b.name)+'</td><td colspan="6" style="color:var(--mut)">2 replicates per sample are needed</td></tr>'
+   :'<tr><td>'+esc(o.a.name)+' vs '+esc(o.b.name)+'</td>'+
+    '<td><b>'+(o.w.diff>0?'+':'')+fmt(o.w.diff,1)+'</b></td>'+
+    '<td>'+fmt(o.w.lo,1)+' a '+fmt(o.w.hi,1)+'</td>'+
+    '<td>'+fmt(o.w.t,2)+'</td><td>'+fmt(o.w.df,1)+'</td>'+
+    '<td>'+(o.w.p<0.001?'&lt;0.001':fmt(o.w.p,3))+'</td>'+
+    '<td><b>'+(o.padj<0.001?'&lt;0.001':fmt(o.padj,3))+'</b> <span class="chip'+(o.padj<0.05?'':' n')+'">'+stars(o.padj)+'</span></td></tr>'
+  ).join('')
+  :'<tr><td>At least two samples are needed.</td></tr>')+'</tbody>';
+ $('pairNote').innerHTML='The difference is in percentage points of inhibition. A confidence interval that crosses zero is compatible with no difference. '+
+  (bio?'':'<b class="warn">With technical replicates, these p values are not biological evidence.</b>');
+
+ // --- por concentración ---
+ const byc=M.conc.map((c,i)=>{
+  const gs=M.samples.map(s=>s.series.map(r=>r[i]).filter(v=>v!=null&&isFinite(v)));
+  return {c,an:welchAnova(gs)};
+ });
+ const adjC=holm(byc.map(o=>o.an?o.an.p:NaN));
+ $('tblByConc').innerHTML='<thead><tr><th>Concentration ('+esc(u)+')</th>'+M.samples.map(s=>'<th>'+esc(s.name)+'</th>').join('')+'<th>p (Holm)</th></tr></thead><tbody>'+
+  byc.map((o,i)=>'<tr><td><b>'+fmtC(o.c)+'</b></td>'+
+   M.samples.map(s=>'<td>'+(s.avg[i]==null?'—':fmt(s.avg[i],1)+' <span style="color:var(--mut);font-size:12px">±'+fmt(s.dev[i],1)+'</span>')+'</td>').join('')+
+   '<td>'+(isFinite(adjC[i])?(adjC[i]<0.001?'&lt;0.001':fmt(adjC[i],3))+' <span class="chip'+(adjC[i]<0.05?'':' n')+'">'+stars(adjC[i])+'</span>':'—')+'</td></tr>').join('')+
+  '</tbody>';
+
+ // --- CI50 ---
+ const icPairs=[];
+ for(let i=0;i<M.samples.length;i++)for(let j=i+1;j<M.samples.length;j++){
+  const A=M.samples[i],B=M.samples[j];
+  icPairs.push({A,B,w:welch(A.logIC,B.logIC)});
+ }
+ const adjI=holm(icPairs.map(o=>o.w?o.w.p:NaN));
+ icPairs.forEach((o,i)=>o.padj=adjI[i]);
+ $('tblIC').innerHTML='<thead><tr><th>Comparison</th><th>IC50 ratio</th><th>95% CI of the ratio</th><th>df</th><th>corrected p (Holm)</th></tr></thead><tbody>'+
+  (icPairs.length?icPairs.map(o=>!o.w
+   ?'<tr><td>'+esc(o.A.name)+' vs '+esc(o.B.name)+'</td><td colspan="4" style="color:var(--mut)">2 replicates with a fittable curve are needed in each sample</td></tr>'
+   :'<tr><td>'+esc(o.A.name)+' vs '+esc(o.B.name)+'</td>'+
+    '<td><b>'+fmt(Math.pow(10,o.w.diff),2)+'×</b></td>'+
+    '<td>'+fmt(Math.pow(10,o.w.lo),2)+'× to '+fmt(Math.pow(10,o.w.hi),2)+'×</td>'+
+    '<td>'+fmt(o.w.df,1)+'</td>'+
+    '<td><b>'+(o.padj<0.001?'&lt;0.001':fmt(o.padj,3))+'</b> <span class="chip'+(o.padj<0.05?'':' n')+'">'+stars(o.padj)+'</span></td></tr>'
+  ).join('')
+  :'<tr><td>At least two samples are needed.</td></tr>')+'</tbody>';
+ $('icNote').innerHTML='The ratio is the IC50 of the first sample divided by that of the second: 2× means the first needs twice the concentration, i.e. it is half as potent. An interval that contains 1 is compatible with no difference. The test is done on log₁₀(IC50), where these values are approximately normal.';
+
+ // --- control de calidad ---
+ const q=[];
+ q.push(M.zp==null
+  ?['Z′ factor','Cannot be calculated: at least two wells of each control are needed.','n']
+  :['Z′ factor',fmt(M.zp,2)+(M.zp>=0.5?' — the controls are well separated.':' — below 0.5: the controls overlap too much and the results from this plate are unreliable.'),M.zp>=0.5?'ok':'bad']);
+ const cvs=M.samples.flatMap(s=>s.cv.filter(v=>v!=null));
+ const hiCV=M.samples.map(s=>{const n=s.cv.filter(v=>v!=null&&v>20).length;return n?esc(s.name)+' ('+n+')':null}).filter(Boolean);
+ q.push(['Scatter between replicates',cvs.length?'Median CV '+fmt(median(cvs),1)+'%. '+(hiCV.length?'Concentrations with CV > 20%: '+hiCV.join(', ')+'. This is usually normal in the transition zone of the curve; if it happens on the plateau, check those wells.':'No concentration exceeds 20% CV.'):'Not enough replicates.',hiCV.length?'warn':'ok']);
+ const ea=M.samples.map(s=>{
+  const vals=s.mics.filter(m=>m&&!m.above).map(m=>Math.log2(m.value));
+  if(vals.length<2)return null;
+  const md=median(vals);
+  const ok=vals.filter(v=>Math.abs(v-md)<=1).length;
+  return {name:s.name,pct:100*ok/vals.length,n:vals.length};
+ }).filter(Boolean);
+ q.push(['Essential agreement of the MIC',ea.length
+  ?ea.map(o=>esc(o.name)+' '+fmt(o.pct,0)+'% ('+o.n+' replicates)').join(' · ')+'. This is the proportion of replicates within ±1 dilution of the median; below 100% it is worth repeating.'
+  :'At least two replicates with a MIC within range are needed.',ea.length&&ea.every(o=>o.pct>=100)?'ok':'warn']);
+ const edge=M.samples.filter(s=>s.mic&&s.mic.above);
+ if(edge.length)q.push(['Concentration range','The MIC of '+edge.map(s=>esc(s.name)).join(', ')+' is above the highest concentration tested. The true value is unknown: extend the range upwards.','bad']);
+ const low=M.samples.filter(s=>s.mic&&!s.mic.above&&s.mic.value===M.conc[M.conc.length-1]);
+ if(low.length)q.push(['Concentration range','The MIC of '+low.map(s=>esc(s.name)).join(', ')+' equals the lowest concentration tested, so it could be even lower. Extend the range downwards.','warn']);
+ $('qcBox').innerHTML='<table><tbody>'+q.map(r=>'<tr><th scope="row" style="width:30%;color:inherit;font-size:inherit;font-weight:700">'+r[0]+'</th><td>'+
+   '<span class="chip'+(r[2]==='ok'?' n':'')+'" style="'+(r[2]==='ok'?'background:#7fe0c0;color:#06222e':(r[2]==='n'?'':''))+'">'+(r[2]==='ok'?'OK':r[2]==='bad'?'Check':r[2]==='warn'?'Warning':'—')+'</span> '+r[1]+'</td></tr>').join('')+'</tbody></table>';
+}
+function median(a){
+ if(!a.length)return NaN;
+ const s=[...a].sort((x,y)=>x-y),h=Math.floor(s.length/2);
+ return s.length%2?s[h]:(s[h-1]+s[h])/2;
+}
+let ro=null;
+function drawChart(){
+ const M=model,svg=$('chart');
+ const W=Math.max(320,svg.clientWidth||svg.parentElement.clientWidth||600),H=Math.round(Math.min(430,Math.max(260,W*0.56)));
+ svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.style.height=H+'px';
+ if(!M.samples.length||M.conc.length<2){svg.innerHTML='<text x="12" y="28" fill="currentColor" font-size="14">No data to plot.</text>';$('legend').innerHTML='';return}
+ const L=56,R=16,T=18,B=48;
+ const xs=M.conc.map(c=>Math.log2(c)),x0=Math.min(...xs),x1=Math.max(...xs);
+ const px=v=>L+(x1===x0?0.5:(Math.log2(v)-x0)/(x1-x0))*(W-L-R);
+ const py=v=>T+(1-(Math.max(-20,Math.min(110,v))+20)/130)*(H-T-B);
+ let g='';
+ for(const v of [0,25,50,75,100])g+='<line x1="'+L+'" y1="'+py(v)+'" x2="'+(W-R)+'" y2="'+py(v)+'" stroke="var(--line)" stroke-width="1"/><text x="'+(L-8)+'" y="'+(py(v)+4)+'" text-anchor="end" font-size="11" fill="var(--mut)">'+v+'%</text>';
+ g+='<rect x="'+L+'" y="'+(py(50)-1)+'" width="'+(W-L-R)+'" height="2" fill="var(--pink)" opacity=".35"/>';
+ g+='<line x1="'+L+'" y1="'+py(S.thr)+'" x2="'+(W-R)+'" y2="'+py(S.thr)+'" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="6 4" opacity=".55"/>';
+ M.conc.forEach((c,i)=>{
+  if(M.conc.length>8&&i%2===1&&i!==M.conc.length-1)return;
+  g+='<text x="'+px(c)+'" y="'+(H-B+20)+'" text-anchor="middle" font-size="11" fill="var(--mut)">'+fmtC(c)+'</text>';
+ });
+ g+='<text x="'+((L+W-R)/2)+'" y="'+(H-6)+'" text-anchor="middle" font-size="12" fill="var(--mut)">Concentration ('+esc(S.unit)+', log₂ scale)</text>';
+ for(const s of M.samples){
+  if(s.fit){
+   const cv=[];
+   for(let k=0;k<=120;k++){const lx=x0+(x1-x0)*k/120;cv.push(px(Math.pow(2,lx))+','+py(s.fit.at(lx*Math.LN2/Math.LN10)))}
+   g+='<polyline fill="none" stroke="'+s.color+'" stroke-width="2.5" stroke-linejoin="round" opacity=".9" points="'+cv.join(' ')+'"/>';
+   if(s.fit.ic50>0&&s.fit.ic50>=M.conc[M.conc.length-1]&&s.fit.ic50<=M.conc[0])
+    g+='<line x1="'+px(s.fit.ic50)+'" y1="'+py(50)+'" x2="'+px(s.fit.ic50)+'" y2="'+py(-20)+'" stroke="'+s.color+'" stroke-width="1" stroke-dasharray="3 3" opacity=".55"/>';
+  }
+  const pts=M.conc.map((c,i)=>s.avg[i]==null?null:[px(c),py(s.avg[i])]).filter(Boolean);
+  if(pts.length>1&&!s.fit)g+='<polyline fill="none" stroke="'+s.color+'" stroke-width="2.5" stroke-linejoin="round" points="'+pts.map(p=>p[0]+','+p[1]).join(' ')+'"/>';
+  M.conc.forEach((c,i)=>{
+   const v=s.avg[i];if(v==null)return;
+   const d=s.dev[i];
+   if(d>0.5)g+='<line x1="'+px(c)+'" y1="'+py(v-d)+'" x2="'+px(c)+'" y2="'+py(v+d)+'" stroke="'+s.color+'" stroke-width="1.5" opacity=".65"/>';
+   g+='<circle cx="'+px(c)+'" cy="'+py(v)+'" r="4" fill="'+s.color+'"/>';
+  });
+ }
+ svg.innerHTML=g;
+ $('legend').innerHTML=M.samples.map(s=>'<span style="margin-right:16px;white-space:nowrap"><span class="swatch" style="background:'+s.color+'"></span>'+esc(s.name)+'</span>').join('');
+}
+function drawLanes(){
+ const M=model,box=$('lanes');
+ const want=M.laneL.join(',');
+ if(box.dataset.k!==want){
+  box.dataset.k=want;
+  box.innerHTML=M.laneL.map(l=>'<div class="lane"><b aria-hidden="true">'+esc(l)+'</b><input type="text" id="n_'+esc(l)+'" data-lane="'+esc(l)+'" placeholder="Sample name" aria-label="Sample name for row '+esc(l)+'"></div>').join('');
+  box.querySelectorAll('input').forEach(i=>i.addEventListener('input',e=>{S.names[e.target.dataset.lane]=e.target.value;save();refresh()}));
+ }
+ M.laneL.forEach(l=>{const i=$('n_'+l);if(i&&i.value!==(S.names[l]||''))i.value=S.names[l]||''});
+}
+function refresh(){
+ model=build();
+ drawLanes();drawPlate();drawMain();drawWells();drawStats();drawChart();
+ const M=model;
+ let msg='';
+ if(!S.raw.trim())msg='No data. Load the example to see how it works.';
+ else{
+  msg=M.rows+' row(s) read';
+  const short=M.plate.some(r=>r.some(v=>v==null));
+  if(M.rows<ROWS)msg+=' · rows missing to complete the plate';
+  else if(short)msg+=' · some wells have no data';
+  if(!M.scI.length)msg+=' · no sterility control, blank taken as 0';
+  if(!M.gcI.length)msg+=' · <span class="warn">growth control missing</span>';
+  else if(M.span<=0)msg+=' · <span class="warn">signal window ≤ 0</span>';
+ }
+ $('parseMsg').innerHTML=msg;
+ $('layoutHint').innerHTML='Control positions by '+(S.orient==='cols'?'column (1–12)':'row (A–H)')+
+   '. Dilution series: '+(M.dil.length?M.dil.map(i=>esc(M.stepL[i])).join(', '):'none')+
+   ' → '+(M.conc.length?fmtC(M.conc[0])+' to '+fmtC(M.conc[M.conc.length-1])+' '+esc(S.unit):'—')+'.';
+}
+
+/* ---------- copy ---------- */
+function tsvMain(){
+ const M=model,u=S.unit;
+ const head=['Sample','Replicates','n','MIC ('+u+')','IC50 ('+u+')','Max. inhibition (%)','MIC per replicate'];
+ const rows=M.samples.map(s=>{
+  const mx=Math.max(...s.avg.filter(v=>v!=null&&isFinite(v)),-Infinity);
+  return [s.name,s.laneNames.join(' '),s.lanes.length,micTxt(s.mic,''),fmtC(s.ic50),isFinite(mx)?fmt(mx):'',s.mics.map(m=>micTxt(m,'')).join(' ')];
+ });
+ return [head,...rows].map(r=>r.join('\t')).join('\n');
+}
+function tsvWells(){
+ const M=model;
+ const head=['Sample','Replicate',...M.conc.map(c=>fmtC(c)+' '+S.unit)];
+ const rows=[];
+ for(const s of M.samples)s.series.forEach((r,i)=>rows.push([s.name,s.laneNames[i],...r.map(v=>v==null?'':fmt(v,1))]));
+ return [head,...rows].map(r=>r.join('\t')).join('\n');
+}
+async function copy(text,btn){
+ try{await navigator.clipboard.writeText(text);$('copyMsg').textContent='Copied to clipboard';}
+ catch(e){$('copyMsg').textContent='The browser blocked copying; select the table by hand.';}
+ setTimeout(()=>{$('copyMsg').textContent=''},2600);
+}
+
+/* ---------- state ---------- */
+const FIELDS=['c0','factor','unit','thr','gc','sc','orient','repType','fixAsym','cmpIdx'];
+function syncUI(){
+ $('raw').value=S.raw;
+ for(const f of FIELDS)$(f).value=S[f];
+}
+function readUI(){
+ S.raw=$('raw').value;
+ S.c0=Number($('c0').value)||0;
+ S.factor=Math.max(1.0001,Number($('factor').value)||2);
+ S.unit=$('unit').value||'µg/mL';
+ S.thr=Math.min(100,Math.max(1,Number($('thr').value)||90));
+ S.gc=$('gc').value;S.sc=$('sc').value;S.orient=$('orient').value;
+ S.repType=$('repType').value;S.fixAsym=$('fixAsym').value;
+ const ci=Number($('cmpIdx').value);if(isFinite(ci))S.cmpIdx=ci;
+}
+function save(){try{localStorage.setItem('mic-plate-en',JSON.stringify(S))}catch(e){}}
+function load(){
+ try{const t=localStorage.getItem('mic-plate-en');if(t){const o=JSON.parse(t);if(o&&typeof o==='object')S=Object.assign({},DEF,o,{names:Object.assign({},o.names||{})})}}catch(e){}
+}
+function loadExample(){
+ S.raw=EXAMPLE;S.names=Object.assign({},EXNAMES);
+ S.c0=1024;S.factor=2;S.unit='µg/mL';S.thr=90;S.gc='11';S.sc='12';S.orient='cols';
+ S.repType='tec';S.fixAsym='1';S.cmpIdx=4;
+ syncUI();save();refresh();
+}
+
+/* ---------- wiring ---------- */
+$('raw').addEventListener('input',()=>{readUI();save();refresh()});
+for(const f of FIELDS)$(f).addEventListener('input',()=>{readUI();save();refresh()});
+$('btnExample').addEventListener('click',loadExample);
+$('btnClear').addEventListener('click',()=>{S.raw='';S.names={};syncUI();document.querySelectorAll('#lanes input').forEach(i=>i.value='');save();refresh()});
+$('btnFill').addEventListener('click',()=>{model.laneL.forEach((l,i)=>{if(!(S.names[l]||'').trim())S.names[l]='Sample '+(i+1)});save();refresh()});
+$('btnCopy').addEventListener('click',e=>copy(tsvMain(),e.target));
+$('btnCopyFull').addEventListener('click',e=>copy(tsvWells(),e.target));
+addEventListener('claude:export',e=>{
+ if(!model||!model.samples.length)return;
+ e.detail.setRows('#tblMain',model.samples.map(s=>{
+  const mx=Math.max(...s.avg.filter(v=>v!=null&&isFinite(v)),-Infinity);
+  return {'Sample':s.name,'Replicates':s.laneNames.join(', '),['MIC ('+S.unit+')']:micTxt(s.mic,''),
+          ['IC50 ('+S.unit+')']:fmtC(s.ic50),'Max. inhibition':isFinite(mx)?fmt(mx)+'%':'—',
+          'MIC per replicate':s.mics.map(m=>micTxt(m,'')).join(' · ')};
+ }));
+});
+
+function start(d){
+ load();
+ if(d&&d.S&&typeof d.S==='object')S=Object.assign({},DEF,d.S,{names:Object.assign({},d.S.names||{})});
+ if(!S.raw.trim()&&!Object.keys(S.names).length){loadExample();return}
+ syncUI();refresh();
+}
+window.claude?.hot?.snapshot?.(()=>({S}));
+const svgEl=$('chart');
+ro=new ResizeObserver(()=>drawChart());ro.observe(svgEl);
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start({});
+}
+</script>
+<script>
+// Cómo citar. Cuando la herramienta tenga DOI en Zenodo, se pone en DOI (sin https://doi.org/) y cambia en todas partes.
+(function(){
+ var DOI='10.5281/zenodo.25572525',TITULO='MIC Plate Analyzer',WEB='https://f-j-a-m.github.io/analizador-mic/en/',ANIO='2026',clave='AlvarezMartinez2026AnalizadorMIC',
+  dir=DOI?'https://doi.org/'+DOI:WEB,t=document.getElementById('citaT'),e=document.createElement('a'),
+  bib=['@misc{'+clave+',','  author = {Álvarez-Martínez, Francisco Javier},','  title = {{'+TITULO+'}},','  year = {'+ANIO+'},','  note = {Web application},'].concat(DOI?['  doi = {'+DOI+'},']:[],['  url = {'+dir+'}','}','']).join('\n'),
+  ris=['TY  - COMP','AU  - Álvarez-Martínez, Francisco Javier','TI  - '+TITULO,'PY  - '+ANIO].concat(DOI?['DO  - '+DOI]:[],['UR  - '+dir,'ER  - ','']).join('\r\n');
+ e.href=dir;e.textContent=dir;e.style.color='inherit';
+ t.textContent='Álvarez-Martínez FJ. '+TITULO+' [web application]. '+ANIO+'. ';t.appendChild(e);
+ document.getElementById('citar').addEventListener('click',function(ev){
+  var b=ev.target.closest('[data-cita]');if(!b)return;
+  if(b.dataset.cita==='txt'){
+   var o=b.textContent,fin=function(t){b.textContent=t;setTimeout(function(){b.textContent=o;},1800);};
+   navigator.clipboard.writeText(document.getElementById('citaT').textContent).then(function(){fin('Copied');},function(){fin('Could not copy');});
+   return;
+  }
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([b.dataset.cita==='bib'?bib:ris],{type:'text/plain;charset=utf-8'}));
+  a.download=clave+'.'+b.dataset.cita;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+ });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,422 @@
+origen: index.html
+destino: en/index.html
+
+# Cabecera, enlaces y formato de los números
+- <html lang="es">
++ <html lang="en">
+- <title>Analizador de placas MIC</title>
++ <title>MIC Plate Analyzer</title>
+- <link rel="canonical" href="https://f-j-a-m.github.io/analizador-mic/">
++ <link rel="canonical" href="https://f-j-a-m.github.io/analizador-mic/en/">
+- <meta property="og:url" content="https://f-j-a-m.github.io/analizador-mic/">
++ <meta property="og:url" content="https://f-j-a-m.github.io/analizador-mic/en/">
+-  "url": "https://f-j-a-m.github.io/analizador-mic/",
++  "url": "https://f-j-a-m.github.io/analizador-mic/en/",
+- <a href="en/" hreflang="en" lang="en">English</a>
++ <a href="../" hreflang="es" lang="es">Español</a>
+- WEB='https://f-j-a-m.github.io/analizador-mic/'
++ WEB='https://f-j-a-m.github.io/analizador-mic/en/'
+- 'mic-plate'
++ 'mic-plate-en'
+- .replace('.',',')
++
+- &lt;0,001
++ &lt;0.001
+- × a '
++ × to '
+- ' a '+fmtC
++ ' to '+fmtC
+- 'Inhibición máx.':
++ 'Max. inhibition':
+- 'CMI por réplica':
++ 'MIC per replicate':
+- fmt(f.T,0)+' %'
++ fmt(f.T,0)+'%'
+- ,1)+' %. '+(
++ ,1)+'%. '+(
+- ,0)+' % ('+
++ ,0)+'% ('+
+~ hreflang="es" lang="es">Español
+~ Álvarez-Martínez
+~ '&lt;0.001'
+
+# Textos
+
+- content="Pega las absorbancias de una placa de 96 pocillos y obtén el porcentaje de inhibición, la concentración mínima inhibitoria y la CI50, con curvas ajustadas, estadística y control de calidad. Gratis, sin registro y sin que los datos salgan del navegador."
++ content="Paste the absorbance readings of a 96-well plate and get percent inhibition, the minimum inhibitory concentration and the IC50, with fitted curves, statistics and quality control. Free, no sign-up, and your data never leave the browser."
+- content="Analizador de placas MIC"
++ content="MIC Plate Analyzer"
+- content="es_ES"
++ content="en_US"
+- >Analizador de placas MIC<
++ >MIC Plate Analyzer<
+- content="Herramienta de laboratorio para analizar placas de 96 pocillos de microdilución en caldo. Se pegan las absorbancias del lector de placas, se indican los pocillos de control de crecimiento y de esterilidad, y la página calcula el porcentaje de inhibición de cada pocillo, la concentración mínima inhibitoria y la CI50, agrupando filas repetidas como réplicas. Muestra un mapa de calor de la placa, una tabla de resultados y curvas dosis-respuesta ajustadas a un modelo logístico de cuatro parámetros. Incluye contrastes estadísticos entre muestras, comparación de CI50 y control de calidad. También llamada calculadora de CMI, analizador de microplacas o antibiograma por microdilución."
++ content="Laboratory tool for analyzing 96-well broth microdilution plates. Paste the absorbance readings from the plate reader, indicate the growth and sterility control wells, and the page calculates the percent inhibition of each well, the minimum inhibitory concentration and the IC50, grouping repeated rows as replicates. It shows a heat map of the plate, a results table and dose-response curves fitted to a four-parameter logistic model. It includes statistical tests between samples, IC50 comparison and quality control. Also known as MIC calculator, microplate analyzer or broth microdilution susceptibility testing calculator."
+- aria-label="Curvas de inhibición frente a concentración"
++ aria-label="Inhibition versus concentration curves"
+- >Pega las absorbancias del lector, indica dónde están los controles y obtén el % de inhibición, la CMI y la CI50. Las filas con el mismo nombre se promedian como réplicas.<
++ >Paste the plate reader absorbances, say where the controls are, and get % inhibition, MIC and IC50. Rows with the same name are averaged as replicates.<
+- >CMI más baja<
++ >Lowest MIC<
+- >Muestras analizadas<
++ >Samples analyzed<
+- >Factor Z′ de la placa<
++ >Plate Z′ factor<
+- >100% inhibición<
++ >100% inhibition<
+- Control de crecimiento<
++ Growth control<
+- Control de esterilidad<
++ Sterility control<
+- >1 · Pega las absorbancias<
++ >1 · Paste the absorbances<
+- >Datos del lector — una fila por fila de la placa, separadas por tabulador, punto y coma o espacios<
++ >Reader data: one line per plate row, separated by tabs, semicolons or spaces<
+- >Acepta decimales con coma (0,345) y etiquetas de fila al principio (A, B, C…). Las líneas de cabecera con 1 2 3… se ignoran.<
++ >Accepts decimal commas (0,345) and row labels at the start (A, B, C…). Header lines with 1 2 3… are ignored.<
+- >Cargar datos de ejemplo<
++ >Load example data<
+- >Vaciar<
++ >Clear<
+- >2 · Diseño de la placa<
++ >2 · Plate layout<
+- >Las diluciones avanzan<
++ >Dilutions run<
+- >por columnas (1 → 12)<
++ >across columns (1 → 12)<
+- >por filas (A → H)<
++ >down rows (A → H)<
+- >Concentración más alta<
++ >Highest concentration<
+- >Unidad<
++ >Unit<
+- >Factor de dilución<
++ >Dilution factor<
+- >Control de crecimiento<
++ >Growth control<
+- >Control de esterilidad<
++ >Sterility control<
+- >Umbral de CMI (% inhibición)<
++ >MIC threshold (% inhibition)<
+- >3 · Muestras y réplicas<
++ >3 · Samples and replicates<
+- >Escribe el mismo nombre en varias filas para que se traten como réplicas de la misma muestra. Deja el nombre en blanco para excluir esa fila del análisis.<
++ >Type the same name in several rows to treat them as replicates of one sample. Leave the name blank to exclude that row from the analysis.<
+- >Numerar filas sin nombre<
++ >Number unnamed rows<
+- >Resultados<
++ >Results<
+- >Copiar tabla de resultados<
++ >Copy results table<
+- >Copiar matriz de % inhibición<
++ >Copy % inhibition matrix<
+- >Curvas dosis-respuesta<
++ >Dose-response curves<
+- >Media de las réplicas ± desviación estándar. La línea discontinua marca el umbral de CMI; la banda rosa, el 50% de inhibición.<
++ >Mean of the replicates ± standard deviation. The dashed line marks the MIC threshold; the pink band, 50% inhibition.<
+- >% de inhibición por pocillo<
++ >% inhibition per well<
+- >Estadística<
++ >Statistics<
+- >Qué se puede afirmar con los datos de esta placa, y qué no. Lee primero la advertencia sobre réplicas al final de esta sección: condiciona todo lo demás.<
++ >What the data from this plate can and cannot support. Read the note on replicates at the end of this section first: everything else depends on it.<
+- >Las réplicas son<
++ >Replicates are<
+- >técnicas (misma placa o mismo día)<
++ >technical (same plate or same day)<
+- >biológicas (experimentos independientes)<
++ >biological (independent experiments)<
+- >Concentración a comparar<
++ >Concentration to compare<
+- >Asíntotas del ajuste<
++ >Curve asymptotes<
+- >fijas en 0 % y 100 %<
++ >fixed at 0% and 100%<
+- >libres (se estiman)<
++ >free (estimated)<
+- >Ajuste de la curva · modelo logístico de 4 parámetros<
++ >Curve fit · 4-parameter logistic model<
+- >¿Difieren las muestras a esa concentración?<
++ >Do the samples differ at that concentration?<
+- >Dónde se separan las curvas<
++ >Where the curves separate<
+- >Un contraste por cada concentración de la serie, con la p corregida por Holm para las comparaciones múltiples. Sirve para ver en qué tramo de la curva aparece la diferencia, no para elegir a posteriori el tramo que mejor queda.<
++ >One test per concentration in the series, with Holm-corrected p values for multiple comparisons. Use it to see in which part of the curve the difference appears, not to pick the best-looking part afterwards.<
+- >Comparación de CI50<
++ >IC50 comparison<
+- >Control de calidad de la placa<
++ >Plate quality control<
+- >Antes de poner una p en un manuscrito<
++ >Before you put a p value in a manuscript<
+- ><b>Una CMI no es una medida continua.</b> Sale de una serie de diluciones dobles, así que solo puede tomar los valores de esa serie. Una diferencia de un solo paso de dilución entra dentro del error aceptado del ensayo (concordancia esencial, ±1 dilución): no la presentes como una diferencia real. Para afirmar que dos muestras difieren en potencia, apóyate en la CI50 y en la curva completa, que sí usan toda la información.<
++ ><b>A MIC is not a continuous measurement.</b> It comes from a series of twofold dilutions, so it can only take the values in that series. A difference of a single dilution step is within the accepted error of the assay (essential agreement, ±1 dilution): do not report it as a real difference. To claim that two samples differ in potency, rely on the IC50 and the full curve, which do use all the information.<
+- ><b>Con tres réplicas, la potencia estadística es muy baja.</b> Un resultado no significativo con n = 3 casi nunca es prueba de ausencia de diferencia; suele ser falta de datos. Y un valor de p apenas por debajo de 0,05 con n = 3 es frágil: cambia si repites el experimento. Mira el tamaño del efecto y su intervalo de confianza, que están en las tablas de arriba, antes que el asterisco.<
++ ><b>With three replicates, statistical power is very low.</b> A non-significant result with n = 3 is hardly ever evidence of no difference; it usually means there are too few data. And a p value just below 0.05 with n = 3 is fragile: it changes if you repeat the experiment. Look at the effect size and its confidence interval, both in the tables above, before the asterisk.<
+- ><b>El porcentaje de inhibición está acotado entre 0 y 100.</b> Cerca de los extremos la varianza se comprime y los contrastes basados en la t pierden validez. Las comparaciones en la zona de la meseta (inhibición casi total o casi nula) son las menos fiables; las de la zona de transición, las más informativas.<
++ ><b>Percent inhibition is bounded between 0 and 100.</b> Near the extremes the variance is compressed and t-based tests lose validity. Comparisons on the plateau (almost complete or almost no inhibition) are the least reliable; those in the transition zone are the most informative.<
+- >Cómo se calcula<
++ >How it is calculated<
+- >Blanco = media de los pocillos de esterilidad. Crecimiento = media de los controles de crecimiento menos el blanco.<
++ >Blank = mean of the sterility wells. Growth = mean of the growth controls minus the blank.<
+- ><b>% inhibición</b> = 100 × (1 − (A<sub>pocillo</sub> − blanco) / (A<sub>crecimiento</sub> − blanco)).<
++ ><b>% inhibition</b> = 100 × (1 − (A<sub>well</sub> − blank) / (A<sub>growth</sub> − blank)).<
+- ><b>CMI</b> = la concentración más baja que alcanza el umbral y en la que todas las concentraciones superiores también lo alcanzan. Si la más alta no llega al umbral, se informa como «&gt;» esa concentración.<
++ ><b>MIC</b> = the lowest concentration that reaches the threshold and above which every higher concentration also reaches it. If the highest one does not reach the threshold, the result is reported as “&gt;” that concentration.<
+- ><b>CI50</b> = interpolación lineal en log₂ de la concentración entre los dos puntos que cruzan el 50% de inhibición.<
++ ><b>IC50</b> = linear interpolation on log₂ concentration between the two points that cross 50% inhibition.<
+- ><b>Z′</b> = 1 − 3(σ<sub>crecimiento</sub> + σ<sub>esterilidad</sub>) / |µ<sub>crecimiento</sub> − µ<sub>esterilidad</sub>|. Por encima de 0,5 la placa se considera robusta.<
++ ><b>Z′</b> = 1 − 3(σ<sub>growth</sub> + σ<sub>sterility</sub>) / |µ<sub>growth</sub> − µ<sub>sterility</sub>|. Above 0.5 the plate is considered robust.<
+- ><b>Ajuste logístico de 4 parámetros</b>: y = B + (T − B) / (1 + 10<sup>h(log₁₀CI50 − log₁₀c)</sup>), donde B y T son las asíntotas inferior y superior y h la pendiente de Hill. Se ajusta por mínimos cuadrados con el algoritmo de Nelder-Mead. Con asíntotas libres, la CI50 que se informa es la concentración a la que la curva ajustada cruza el 50 % de inhibición, que no coincide con el punto de inflexión salvo que B = 0 y T = 100.<
++ ><b>4-parameter logistic fit</b>: y = B + (T − B) / (1 + 10<sup>h(log₁₀IC50 − log₁₀c)</sup>), where B and T are the lower and upper asymptotes and h the Hill slope. It is fitted by least squares with the Nelder-Mead algorithm. With free asymptotes, the reported IC50 is the concentration at which the fitted curve crosses 50% inhibition, which is not the inflection point unless B = 0 and T = 100.<
+- ><b>Contrastes</b>: prueba t de Welch, que no asume varianzas iguales, y ANOVA de Welch para el contraste global. Los valores de p de las comparaciones por pares se corrigen por el método de Holm, que controla la tasa de error por familia sin ser tan conservador como Bonferroni. Los intervalos de confianza del 95 % de las diferencias usan los grados de libertad de Welch-Satterthwaite.<
++ ><b>Tests</b>: Welch’s t test, which does not assume equal variances, and Welch’s ANOVA for the overall test. The p values of the pairwise comparisons are corrected with Holm’s method, which controls the family-wise error rate without being as conservative as Bonferroni. The 95% confidence intervals of the differences use the Welch-Satterthwaite degrees of freedom.<
+- ><b>Comparación de CI50</b>: se ajusta una curva a cada réplica por separado, se toma el log₁₀ de su CI50 y se comparan esos valores. Las CI50 se distribuyen de forma aproximadamente lognormal, así que el promedio que se informa es la media geométrica y el intervalo se calcula en escala logarítmica antes de deshacer la transformación.<
++ ><b>IC50 comparison</b>: a curve is fitted to each replicate separately, the log₁₀ of its IC50 is taken, and those values are compared. IC50 values are approximately lognormal, so the reported average is the geometric mean, and the interval is calculated on the log scale before transforming back.<
+- ><b>CV</b> = σ/µ de las réplicas en cada concentración. <b>Concordancia esencial</b> = proporción de réplicas cuya CMI cae dentro de ±1 dilución doble de la CMI modal de esa muestra.<
++ ><b>CV</b> = σ/µ of the replicates at each concentration. <b>Essential agreement</b> = proportion of replicates whose MIC is within ±1 twofold dilution of the modal MIC of that sample.<
+- >Cómo citar<
++ >How to cite<
+- >Si te resulta útil en una publicación, cítala así:<
++ >If you find it useful in a publication, please cite it as:<
+- >Álvarez-Martínez FJ. Analizador de placas MIC [aplicación web]. 2026. <a href="https://f-j-a-m.github.io/analizador-mic/">https://f-j-a-m.github.io/analizador-mic/</a><
++ >Álvarez-Martínez FJ. MIC Plate Analyzer [web application]. 2026. <a href="https://f-j-a-m.github.io/analizador-mic/en/">https://f-j-a-m.github.io/analizador-mic/en/</a><
+- >Copiar la cita<
++ >Copy citation<
+- ><a href="https://f-j-a-m.github.io/" style="color:inherit">Francisco Javier Álvarez-Martínez</a> · Código abierto con <a style="color:inherit" href="LICENSE">licencia MIT</a>: esta página es un único archivo que puedes guardar, revisar y modificar.<
++ ><a href="https://f-j-a-m.github.io/en/" style="color:inherit">Francisco Javier Álvarez-Martínez</a> · Open source under the <a style="color:inherit" href="../LICENSE">MIT license</a>: this page is a single file you can save, inspect and modify.<
+- "name": "Analizador de placas MIC"
++ "name": "MIC Plate Analyzer"
+- "description": "Pega las absorbancias de una placa de 96 pocillos y obtén el porcentaje de inhibición, la concentración mínima inhibitoria y la CI50, con curvas ajustadas, estadística y control de calidad. Gratis, sin registro y sin que los datos salgan del navegador."
++ "description": "Paste the absorbance readings of a 96-well plate and get percent inhibition, the minimum inhibitory concentration and the IC50, with fitted curves, statistics and quality control. Free, no sign-up, and your data never leave the browser."
+- "inLanguage": "es"
++ "inLanguage": "en"
+- 'Extracto de granada'
++ 'Pomegranate extract'
+- 'Extracto de Cistus'
++ 'Cistus extract'
+- 'es-ES'
++ 'en-US'
+- 'sin dato'
++ 'no data'
+- '% inhibición'
++ '% inhibition'
+- >Pon nombre a al menos una fila en el paso 3 para ver resultados.<
++ >Name at least one row in step 3 to see results.<
+- 'Resultados'
++ 'Results'
+- >Muestra<
++ >Sample<
+- >Réplicas<
++ >Replicates<
+- >CMI ('
++ >MIC ('
+- >CI50 ('
++ >IC50 ('
+- >Inhibición máx.<
++ >Max. inhibition<
+- >CMI por réplica<
++ >MIC per replicate<
+- ': CMI '
++ ': MIC '
+- 'Resultados de la placa'
++ 'Plate results'
+- 'Crecimiento '
++ 'Growth '
+- ' · blanco '
++ ' · blank '
+- ' · umbral '
++ ' · threshold '
+- '% de inhibición · '
++ '% inhibition · '
+- ' muestra(s)'
++ ' sample(s)'
+- 'Revisa los controles: la ventana de señal es cero o negativa, así que el % de inhibición no se puede calcular.'
++ 'Check the controls: the signal window is zero or negative, so % inhibition cannot be calculated.'
+- >Sin muestras nombradas.<
++ >No named samples.<
+- >Rép.<
++ >Rep.<
+- >media<
++ >mean<
+- 'Réplicas biológicas: los contrastes estiman la variabilidad entre experimentos, que es la relevante para generalizar. Un resultado aquí sí respalda una afirmación sobre las muestras.'
++ 'Biological replicates: the tests estimate the variability between experiments, which is the one that matters for generalizing. A result here does support a claim about the samples.'
+- >Réplicas técnicas.<
++ >Technical replicates.<
+- > Los pocillos de una misma placa comparten lote de inóculo, medio y manipulación, así que no son observaciones independientes. Los contrastes de abajo describen <
++ > Wells on the same plate share inoculum batch, medium and handling, so they are not independent observations. The tests below describe <
+- >esta placa<
++ >this plate<
+- >, no la diferencia entre las sustancias. Para afirmar que dos extractos difieren hace falta repetir el experimento en días independientes y declarar aquí las réplicas como biológicas.'
++ >, not the difference between the substances. To claim that two extracts differ, repeat the experiment on independent days and declare the replicates as biological here.'
+- >Has declarado réplicas biológicas.<
++ >You have declared biological replicates.<
+- > Comprueba que lo son de verdad: experimentos independientes, con inóculo preparado por separado. Promediar primero los pocillos técnicos de cada experimento y meter aquí esos promedios es lo correcto; meter todos los pocillos de todos los días infla el n y los valores de p salen demasiado pequeños.'
++ > Check that they really are: independent experiments, with separately prepared inoculum. The right approach is to average the technical wells of each experiment first and enter those averages here; entering every well from every day inflates n and makes the p values too small.'
+- >Has declarado réplicas técnicas, y eso invalida cualquier p como prueba biológica.<
++ >You have declared technical replicates, and that rules out any p value as biological evidence.<
+- > Es el error más frecuente en este tipo de ensayos: tres pocillos de la misma placa dan valores de p diminutos porque miden la precisión de la pipeta, no la diferencia entre las muestras. Usa esta sección como control de calidad y como descripción, y repite el ensayo en días independientes antes de afirmar nada.'
++ > This is the most common mistake in this kind of assay: three wells on the same plate give tiny p values because they measure the precision of the pipette, not the difference between the samples. Use this section as quality control and as a description, and repeat the assay on independent days before claiming anything.'
+- >CI50 de la curva media ('
++ >IC50 of the mean curve ('
+- >CI50 media geométrica (IC 95 %)<
++ >Geometric mean IC50 (95% CI)<
+- >Pendiente de Hill<
++ >Hill slope<
+- >Asíntotas<
++ >Asymptotes<
+- >Sin muestras.<
++ >No samples.<
+- 'La CI50 de la columna 2 sale de ajustar la curva al promedio de las réplicas; la de la columna 3, de ajustar una curva a cada réplica y promediar en escala logarítmica. Usa la tercera para comparar, porque lleva su propia incertidumbre.'
++ 'The IC50 in column 2 comes from fitting the curve to the average of the replicates; the one in column 3, from fitting a curve to each replicate and averaging on the log scale. Use the third one for comparisons, because it carries its own uncertainty.'
+- >Sin ajuste para: '
++ >No fit for: '
+- > Suele pasar cuando la curva no llega a cubrir la transición: hacen falta concentraciones a ambos lados de la CI50.'
++ > This usually happens when the curve does not cover the transition: you need concentrations on both sides of the IC50.'
+- >Ajuste pobre (R² &lt; 0,9) en: '
++ >Poor fit (R² &lt; 0.9) in: '
+- > Revisa esos pocillos antes de usar su CI50.'
++ > Check those wells before using their IC50.'
+- >Alguna CI50 cae fuera del rango ensayado<
++ >Some IC50 values fall outside the tested range<
+- >, así que es una extrapolación: ensaya más concentraciones antes de darla por buena.'
++ >, so they are extrapolations: test more concentrations before accepting them.'
+- >Hacen falta al menos dos muestras con dos réplicas cada una para el contraste global.<
++ >The overall test needs at least two samples with two replicates each.<
+- >, ANOVA de Welch entre '
++ >, Welch’s ANOVA between '
+- ' muestras: <
++ ' samples: <
+- '— hay al menos una diferencia entre muestras a esa concentración.'
++ '— at least one sample differs from another at that concentration.'
+- '— no se detecta ninguna diferencia a esa concentración.'
++ '— no difference is detected at that concentration.'
+- >Comparación<
++ >Comparison<
+- >Diferencia (puntos de inhibición)<
++ >Difference (inhibition points)<
+- >IC 95 %<
++ >95% CI<
+- >gl<
++ >df<
+- >p corregida (Holm)<
++ >corrected p (Holm)<
+- >hacen falta 2 réplicas por muestra<
++ >2 replicates per sample are needed<
+- >Hacen falta al menos dos muestras.<
++ >At least two samples are needed.<
+- 'La diferencia está en puntos porcentuales de inhibición. Un intervalo de confianza que cruza el cero es compatible con la ausencia de diferencia. '
++ 'The difference is in percentage points of inhibition. A confidence interval that crosses zero is compatible with no difference. '
+- >Con réplicas técnicas, estas p no son una prueba biológica.<
++ >With technical replicates, these p values are not biological evidence.<
+- >Concentración ('
++ >Concentration ('
+- >Razón de CI50<
++ >IC50 ratio<
+- >IC 95 % de la razón<
++ >95% CI of the ratio<
+- >hacen falta 2 réplicas con curva ajustable en cada muestra<
++ >2 replicates with a fittable curve are needed in each sample<
+- 'La razón es CI50 de la primera dividida entre la de la segunda: 2× significa que la primera necesita el doble de concentración, es decir, es la mitad de potente. Un intervalo que contiene el 1 es compatible con la ausencia de diferencia. El contraste se hace sobre log₁₀(CI50), que es donde estos valores se comportan de forma aproximadamente normal.'
++ 'The ratio is the IC50 of the first sample divided by that of the second: 2× means the first needs twice the concentration, i.e. it is half as potent. An interval that contains 1 is compatible with no difference. The test is done on log₁₀(IC50), where these values are approximately normal.'
+- 'Factor Z′'
++ 'Z′ factor'
+- 'No calculable: hacen falta al menos dos pocillos de cada control.'
++ 'Cannot be calculated: at least two wells of each control are needed.'
+- ' — la separación entre controles es buena.'
++ ' — the controls are well separated.'
+- ' — por debajo de 0,5: los controles se solapan demasiado y los resultados de esta placa son poco fiables.'
++ ' — below 0.5: the controls overlap too much and the results from this plate are unreliable.'
+- 'Dispersión entre réplicas'
++ 'Scatter between replicates'
+- 'CV mediano '
++ 'Median CV '
+- 'Concentraciones con CV > 20 %: '
++ 'Concentrations with CV > 20%: '
+- 'Ninguna concentración supera el 20 % de CV.'
++ 'No concentration exceeds 20% CV.'
+- 'Sin réplicas suficientes.'
++ 'Not enough replicates.'
+- 'Concordancia esencial de la CMI'
++ 'Essential agreement of the MIC'
+- ' réplicas)'
++ ' replicates)'
+- 'Hacen falta al menos dos réplicas con CMI dentro del rango.'
++ 'At least two replicates with a MIC within range are needed.'
+- 'Rango de concentraciones'
++ 'Concentration range'
+- 'La CMI de '
++ 'The MIC of '
+- ' queda por encima de la concentración más alta ensayada. El valor real es desconocido: amplía el rango hacia arriba.'
++ ' is above the highest concentration tested. The true value is unknown: extend the range upwards.'
+- ' coincide con la concentración más baja ensayada, así que podría ser todavía menor. Amplía el rango hacia abajo.'
++ ' equals the lowest concentration tested, so it could be even lower. Extend the range downwards.'
+- 'Revisar'
++ 'Check'
+- 'Atención'
++ 'Warning'
+- >Sin datos para representar.<
++ >No data to plot.<
+- '" text-anchor="middle" font-size="12" fill="var(--mut)">Concentración ('
++ '" text-anchor="middle" font-size="12" fill="var(--mut)">Concentration ('
+- ', escala log₂)<
++ ', log₂ scale)<
+- '" placeholder="Nombre de la muestra" aria-label="Nombre de la muestra de la fila '
++ '" placeholder="Sample name" aria-label="Sample name for row '
+- 'Sin datos. Carga el ejemplo para ver cómo funciona.'
++ 'No data. Load the example to see how it works.'
+- ' fila(s) leídas'
++ ' row(s) read'
+- ' · faltan filas para completar la placa'
++ ' · rows missing to complete the plate'
+- ' · algunos pocillos sin dato'
++ ' · some wells have no data'
+- ' · sin control de esterilidad, se usa blanco 0'
++ ' · no sterility control, blank taken as 0'
+- >falta el control de crecimiento<
++ >growth control missing<
+- >ventana de señal ≤ 0<
++ >signal window ≤ 0<
+- 'Posiciones de control por '
++ 'Control positions by '
+- 'columna (1–12)'
++ 'column (1–12)'
+- 'fila (A–H)'
++ 'row (A–H)'
+- 'ninguna'
++ 'none'
+- 'Muestra'
++ 'Sample'
+- 'Réplicas'
++ 'Replicates'
+- 'CMI ('
++ 'MIC ('
+- 'CI50 ('
++ 'IC50 ('
+- 'Inhibición máx. (%)'
++ 'Max. inhibition (%)'
+- 'CMI por réplica'
++ 'MIC per replicate'
+- 'Réplica'
++ 'Replicate'
+- 'Copiado al portapapeles'
++ 'Copied to clipboard'
+- 'El navegador bloqueó el copiado; selecciona la tabla a mano.'
++ 'The browser blocked copying; select the table by hand.'
+- 'Muestra '
++ 'Sample '
+- 'Analizador de placas MIC'
++ 'MIC Plate Analyzer'
+- '  note = {Aplicación web},'
++ '  note = {Web application},'
+- ' [aplicación web]. '
++ ' [web application]. '
+- 'Copiada'
++ 'Copied'
+- 'No se ha podido copiar'
++ 'Could not copy'
+- '. Suele ser normal en la zona de transición de la curva; si ocurre en la meseta, revisa esos pocillos.'
++ '. This is usually normal in the transition zone of the curve; if it happens on the plateau, check those wells.'
+- '. Es la proporción de réplicas dentro de ±1 dilución de la mediana; por debajo del 100 % conviene repetir.'
++ '. This is the proportion of replicates within ±1 dilution of the median; below 100% it is worth repeating.'
+- '. Serie de diluciones: '
++ '. Dilution series: '

@@ -96,12 +96,32 @@ La herramienta es un único archivo, `index.html`, con el HTML, los estilos y el
 hay dependencias, ni instalación, ni paso de compilación: editar ese archivo y
 guardarlo es todo lo que hace falta para cambiar la herramienta.
 
+## Versión en inglés
+
+`en/index.html` es la misma herramienta en inglés, servida en
+<https://f-j-a-m.github.io/analizador-mic/en/>. No se escribe a mano: la **genera un
+programa** a partir de la española, para que el código de cálculo sea
+exactamente el mismo en los dos idiomas.
+
+- `traduccion/ingles.txt` es la tabla de traducción: dice de qué archivo sale, a
+  cuál va y, línea a línea, qué texto español (`-`) se cambia por qué texto
+  inglés (`+`). Con `~` se marca lo que debe quedarse en español.
+- `python3 traduccion/generar.py` rehace la página en inglés; `--revisar` solo
+  comprueba que está al día y falla si no lo está.
+
+**Después de tocar `index.html` hay que volver a generar la versión en inglés.**
+Si un texto de la tabla ya no está en la página, el programa se para y dice
+cuál: entonces hay que actualizar la tabla, nunca el archivo generado.
+
 ## Cómo citar
 
-Álvarez-Martínez FJ. Analizador de placas MIC [aplicación web]. 2026. <https://f-j-a-m.github.io/analizador-mic/>
+Álvarez-Martínez FJ. Analizador de placas MIC [aplicación web]. 2026. <https://doi.org/10.5281/zenodo.25572525>
 
 La página ofrece la cita en texto, BibTeX y RIS. Sale de los datos que hay al
-final de `index.html`; si se publica en Zenodo, basta con poner el DOI en `DOI`.
+final de `index.html`, donde está el DOI de Zenodo en `DOI`. Ese DOI vale para
+todas las versiones; cada versión publicada tiene además el suyo. El depósito
+lleva el título en los dos idiomas (MIC Plate Analyzer / Analizador de placas MIC), porque la
+página inglesa cita la herramienta con su nombre en inglés.
 
 `tarjeta.png` es la imagen que aparece al compartir el enlace.
 

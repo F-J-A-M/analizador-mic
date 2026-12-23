@@ -6,6 +6,9 @@
 <title>Analizador de placas MIC</title>
 <meta name="description" content="Pega las absorbancias de una placa de 96 pocillos y obtén el porcentaje de inhibición, la concentración mínima inhibitoria y la CI50, con curvas ajustadas, estadística y control de calidad. Gratis, sin registro y sin que los datos salgan del navegador.">
 <link rel="canonical" href="https://f-j-a-m.github.io/analizador-mic/">
+<link rel="alternate" hreflang="es" href="https://f-j-a-m.github.io/analizador-mic/">
+<link rel="alternate" hreflang="en" href="https://f-j-a-m.github.io/analizador-mic/en/">
+<link rel="alternate" hreflang="x-default" href="https://f-j-a-m.github.io/analizador-mic/en/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://f-j-a-m.github.io/analizador-mic/">
 <meta property="og:title" content="Analizador de placas MIC">
@@ -62,6 +65,8 @@ html{scroll-padding-top:16px}
 #hero{background:var(--deep);color:var(--ice)}
 #hero h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 10px}
 #hero p{margin:0;max-width:62ch;color:#b9dbe6;font-size:17px}
+#hero .lang{font-size:14px;margin:0 0 14px}
+.lang a{color:inherit}
 .heroGrid{display:grid;gap:clamp(20px,3vw,40px);grid-template-columns:minmax(0,1fr)}
 @media(min-width:900px){.heroGrid{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:end}}
 
@@ -124,6 +129,7 @@ svg{display:block;width:100%;height:auto}
 <section class="band" id="hero">
  <div class="wrap heroGrid">
   <div>
+   <p class="lang"><a href="en/" hreflang="en" lang="en">English</a></p>
    <h1>Analizador de placas MIC</h1>
    <p>Pega las absorbancias del lector, indica dónde están los controles y obtén el % de inhibición, la CMI y la CI50. Las filas con el mismo nombre se promedian como réplicas.</p>
    <div class="stats" style="margin-top:26px">
@@ -923,7 +929,7 @@ if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start({});
 <script>
 // Cómo citar. Cuando la herramienta tenga DOI en Zenodo, se pone en DOI (sin https://doi.org/) y cambia en todas partes.
 (function(){
- var DOI='',TITULO='Analizador de placas MIC',WEB='https://f-j-a-m.github.io/analizador-mic/',ANIO='2026',clave='AlvarezMartinez2026AnalizadorMIC',
+ var DOI='10.5281/zenodo.25572525',TITULO='Analizador de placas MIC',WEB='https://f-j-a-m.github.io/analizador-mic/',ANIO='2026',clave='AlvarezMartinez2026AnalizadorMIC',
   dir=DOI?'https://doi.org/'+DOI:WEB,t=document.getElementById('citaT'),e=document.createElement('a'),
   bib=['@misc{'+clave+',','  author = {Álvarez-Martínez, Francisco Javier},','  title = {{'+TITULO+'}},','  year = {'+ANIO+'},','  note = {Aplicación web},'].concat(DOI?['  doi = {'+DOI+'},']:[],['  url = {'+dir+'}','}','']).join('\n'),
   ris=['TY  - COMP','AU  - Álvarez-Martínez, Francisco Javier','TI  - '+TITULO,'PY  - '+ANIO].concat(DOI?['DO  - '+DOI]:[],['UR  - '+dir,'ER  - ','']).join('\r\n');
