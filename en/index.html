@@ -14,7 +14,7 @@
 <meta property="og:title" content="MIC Plate Analyzer">
 <meta property="og:description" content="Paste the absorbance readings of a 96-well plate and get percent inhibition, the minimum inhibitory concentration and the IC50, with fitted curves, statistics and quality control. Free, no sign-up, and your data never leave the browser.">
 <meta property="og:locale" content="en_US">
-<meta property="og:image" content="https://f-j-a-m.github.io/analizador-mic/tarjeta.png">
+<meta property="og:image" content="https://f-j-a-m.github.io/analizador-mic/en/tarjeta.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="MIC Plate Analyzer">
@@ -705,7 +705,7 @@ function drawStats(){
    ?'<tr><td>'+esc(o.a.name)+' vs '+esc(o.b.name)+'</td><td colspan="6" style="color:var(--mut)">2 replicates per sample are needed</td></tr>'
    :'<tr><td>'+esc(o.a.name)+' vs '+esc(o.b.name)+'</td>'+
     '<td><b>'+(o.w.diff>0?'+':'')+fmt(o.w.diff,1)+'</b></td>'+
-    '<td>'+fmt(o.w.lo,1)+' a '+fmt(o.w.hi,1)+'</td>'+
+    '<td>'+fmt(o.w.lo,1)+' to '+fmt(o.w.hi,1)+'</td>'+
     '<td>'+fmt(o.w.t,2)+'</td><td>'+fmt(o.w.df,1)+'</td>'+
     '<td>'+(o.w.p<0.001?'&lt;0.001':fmt(o.w.p,3))+'</td>'+
     '<td><b>'+(o.padj<0.001?'&lt;0.001':fmt(o.padj,3))+'</b> <span class="chip'+(o.padj<0.05?'':' n')+'">'+stars(o.padj)+'</span></td></tr>'

@@ -420,3 +420,9 @@ destino: en/index.html
 + '. This is the proportion of replicates within ±1 dilution of the median; below 100% it is worth repeating.'
 - '. Serie de diluciones: '
 + '. Dilution series: '
+- fmt(o.w.lo,1)+' a '
++ fmt(o.w.lo,1)+' to '
+
+# Imagen al compartir el enlace
+- github.io/analizador-mic/tarjeta.png
++ github.io/analizador-mic/en/tarjeta.png
