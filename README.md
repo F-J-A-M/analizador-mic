@@ -127,6 +127,11 @@ página inglesa cita la herramienta con su nombre en inglés.
 `tarjeta.png` es la imagen que aparece al compartir el enlace; la de la página
 inglesa está en `en/tarjeta.png`.
 
+## Créditos
+
+Herramienta programada por Francisco Javier Álvarez-Martínez, que responde del
+contenido, con ayuda de Claude, un modelo de inteligencia artificial de Anthropic.
+
 ## Licencia
 
 [MIT](LICENSE).

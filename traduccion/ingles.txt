@@ -426,3 +426,7 @@ destino: en/index.html
 # Imagen al compartir el enlace
 - github.io/analizador-mic/tarjeta.png
 + github.io/analizador-mic/en/tarjeta.png
+
+# Créditos
+- ><b>Créditos.</b> Herramienta programada por Francisco Javier Álvarez-Martínez, que responde del contenido, con ayuda de Claude, un modelo de inteligencia artificial de Anthropic.<
++ ><b>Credits.</b> Programmed by Francisco Javier Álvarez-Martínez, who is responsible for the content, with the help of Claude, an artificial intelligence model by Anthropic.<
