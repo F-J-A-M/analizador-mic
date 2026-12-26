@@ -4,6 +4,8 @@ Herramienta web para analizar placas de 96 pocillos de microdilución en caldo.
 Se pegan las absorbancias del lector de placas y devuelve el porcentaje de
 inhibición de cada pocillo, la concentración mínima inhibitoria (CMI) y la CI50.
 
+Forma parte de [Handlens](https://f-j-a-m.github.io/es/), una colección gratuita de herramientas web para investigar.
+
 ## Qué hace
 
 - Lee la placa pegada tal cual sale del lector (tabuladores, punto y coma o
